@@ -1,9 +1,64 @@
-# one-page-website-html-css-project-for-practice
-## Watch The Complete Tutorial : https://youtu.be/ZFQkb26UD1Y
+# Hapa Motor Works
 
-This project is for html &amp; css practice. We made this for youtube tutorial purpose.
-<b>coded by [Shaif Arfan](https://github.com/shaifarfan)</b>
-### 👍 HAVE FUN 👍
-Thanks, Arfan
+A one-page static PWA for a heavy equipment and truck workshop in Khutikatia, Nagaon. The page uses semantic HTML, local fonts, CSS and browser JavaScript. Node runs the build and tests. Production hosting only needs to serve static files.
 
-![Watch Now](./img/Design.jpg)
+## Run locally
+
+Use Node 22.18 or later and npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [the development site](http://127.0.0.1:5173). The server watches the sources and rebuilds on save. Refresh the page to see changes. This mode skips service worker registration to avoid stale files during editing.
+
+For [the installable preview](http://127.0.0.1:4173), use the production build.
+
+```sh
+npm run build
+npm run preview
+```
+
+## Publish
+
+The production URL defaults to `https://hapamotors.com/`, inferred from the contact email. Confirm the domain before launch. If the address changes, set `SITE_URL` to the full public URL, including any subdirectory, when building. The build uses it for canonical and Open Graph URLs, structured data, robots.txt and the sitemap.
+
+```sh
+SITE_URL=https://hapamotors.com/ npm run build
+```
+
+Serve the **contents of dist/** over HTTPS. Keep the worker and manifest beside index.html. Allow the browser to revalidate sw.js. A new worker takes over when tabs using the previous version close. The app caches the local site, service directory and contact information after its first online visit. Videos, Maps and WhatsApp require their respective network services. Phone calls use the device dialler.
+
+The mobile header has an Install button beside the menu. It opens the native prompt when available and shows browser instructions otherwise. On iPhone, open the page in Safari, select Share and choose Add to Home Screen. Installed standalone sessions hide the install controls.
+
+## Edit the website
+
+- [src/data.mjs](src/data.mjs) holds workshop details, coordinates, service lists, booking text, staff roles and video IDs. Both supplied Maps short links resolved to the same workshop. Both Get Directions buttons request driving directions to 26.3410246, 92.6678626 and let Maps supply the starting point. To test in an Android emulator, set its simulated location near Nagaon or enter a local starting point in Maps. The Google Business Profile uses the original share link.
+- The team appears in the order listed in [src/data.mjs](src/data.mjs), with the founder first and the manager second. To fill the pending slot, add a square transparent WebP to [assets/team](assets/team) and replace the last role and null photo in the team array. Use the filename without its extension.
+- [src/page.mjs](src/page.mjs) renders the page, metadata, AutoRepair structured data and individual service and booking links. The service list is available to future page templates. WhatsApp drafts open for the customer to review and send. No enquiry form or brand landing pages are included.
+- [src/site.css](src/site.css) and [src/app.js](src/app.js) control layout, interactions and installation. The fixed phone actions move into the header on larger screens. All contact links work without a JavaScript framework.
+- [brand/hmw.svg](brand/hmw.svg) is the master badge. Run `node scripts/brand.mjs` to regenerate the horizontal SVG and 2048 px PNG from its labelled groups. The site uses the horizontal mark in the header, the badge for icons and the [banner](brand/banner.png) for social previews.
+- [brand/portraits](brand/portraits) contains full-resolution AI-assisted edits of the supplied staff photos. Check likenesses before publishing. The generated equipment scenes illustrate the services. The educational videos and their preview images link to the actual workshop channel. See [artwork sources and prompts](brand/artwork.md).
+
+## Verification
+
+```sh
+npm test
+npx playwright install webkit
+ENGINE=webkit npm test
+```
+
+The default suite uses installed Google Chrome. Set `CHROME_CHANNEL=chromium` to use a Playwright Chromium installation instead. The suite uses isolated browser profiles, a loopback server and no live customer enquiries. With the development server running, `node scripts/inspect.mjs` captures temporary screenshots for visual checks.
+
+| Area | What was checked |
+| --- | --- |
+| Accessibility | axe-core on the page and service dialog at 320 and 1440 px, keyboard traversal, focus restoration, Escape and contact links |
+| Layout | 18 widths from 320 to 1920 px, portrait and landscape controls, scroll targets, card overflow and sticky actions |
+| Copy | Repair categories, exclusions, availability, Maps destination, phone number and WhatsApp message context |
+| Typography and colour | Local Anton and Inter rendering, mobile captions, heading wraps and automated contrast checks |
+| Visual details | Header and app artwork, portraits, image cropping, loaded and unavailable video previews |
+| Motion | Manual gallery controls, simulated swipe, rapid reversals and reduced motion |
+| Installation | Chrome installability, icon dimensions, iPhone help and offline reload in both Chrome and WebKit |
+
+The automated checks use desktop engines and mobile emulation. Physical phone installation, screen reader announcements, carrier calls, outgoing messages, field performance and a live domain are outside these local checks.

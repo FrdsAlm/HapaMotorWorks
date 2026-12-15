@@ -1,0 +1,247 @@
+import { bookings, equipment, navigation, services, shorts, team, workshop as shop } from './data.mjs'
+import { icon, sprite } from './icons.mjs'
+
+const phone = shop.phone.replaceAll(' ', '')
+const tel = 'tel:' + phone
+const wa = 'https://wa.me/' + phone.slice(1)
+const route = `https://www.google.com/maps/dir/?api=1&amp;destination=${shop.latitude}%2C${shop.longitude}&amp;travelmode=driving`
+const external = 'target="_blank" rel="noopener noreferrer"'
+const arrows = icon('arrow-up-right')
+const description = 'Call Hapa Motor Works in Khutikatia, Nagaon, Assam for JCB, excavator, hydraulic and heavy truck repairs, on-site breakdown help, digging work and goods transport.'
+const socials = [
+  ['facebook', 'Facebook', shop.facebook], ['instagram', 'Instagram', shop.instagram],
+  ['youtube', 'YouTube', shop.youtube], ['whatsapp', 'WhatsApp', wa]
+]
+
+function head(base, assets) {
+  const url = file => new URL(file, base).href
+  const title = 'JCB & Heavy Truck Repair in Nagaon, Assam | Hapa Motor Works'
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'AutoRepair',
+    name: shop.name, alternateName: 'HMW', description, url: base,
+    telephone: phone, email: shop.email, hasMap: shop.profile,
+    logo: url('icons/512.png'), image: url('workshop.jpg'),
+    sameAs: [shop.facebook, shop.instagram, shop.youtube, shop.profile],
+    address: {
+      '@type': 'PostalAddress', streetAddress: shop.street, addressLocality: shop.town,
+      addressRegion: shop.state, postalCode: shop.postcode, addressCountry: 'IN'
+    },
+    geo: { '@type': 'GeoCoordinates', latitude: shop.latitude, longitude: shop.longitude },
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog', name: 'Heavy equipment repair and bookings',
+      itemListElement: [...services, ...bookings].map(({title, description}) => ({
+        '@type': 'Offer', itemOffered: { '@type': 'Service', name: title, description }
+      }))
+    }
+  }
+  return `<meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>${title}</title>
+    <meta name="description" content="${description}">
+    <link rel="canonical" href="${base}">
+    <meta name="theme-color" content="#101215">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Hapa Motors">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta property="og:locale" content="en_IN">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="${shop.name}">
+    <meta property="og:title" content="${title}">
+    <meta property="og:description" content="${description}">
+    <meta property="og:url" content="${base}">
+    <meta property="og:image" content="${url('workshop.jpg')}">
+    <meta property="og:image:alt" content="Hapa Motor Works badge between a dump truck and an excavator">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="hmw.svg">
+    <link rel="apple-touch-icon" href="icons/apple.png">
+    <link rel="preload" href="anton.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="${assets['site.css']}">
+    <script type="application/ld+json">${JSON.stringify(schema)}</script>
+    <script defer src="${assets['app.js']}"></script>`
+}
+
+const call = (label = 'Call Now') => `<a class="button primary" href="${tel}">${icon('phone')}${label}</a>`
+const chat = (message = '') => `<a class="button whatsapp" href="${wa}${message ? '?text=' + encodeURIComponent(message) : ''}" ${external}>${icon('whatsapp')}WhatsApp</a>`
+const directions = `<a class="button directions" href="${route}" ${external}>${icon('navigation')}Get Directions</a>`
+const heading = title => `<h2><span class="stripes" aria-hidden="true"></span>${title}</h2>`
+const links = Object.entries(navigation).map(([id, label]) => `<a href="#${id}">${label}</a>`).join('')
+const notice = 'We don’t offer body work, wheel patti (leaf spring) work, welding, denting or painting.'
+
+function header() {
+  return `<a class="skip" href="#home">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap topbar">
+      <a class="logo" href="#home"><img src="hmw-horizontal.svg" width="182" height="54" alt="Hapa Motor Works"></a>
+      <nav aria-label="Main" id="navigation">${links}</nav>
+      <div class="header-actions">
+        <a class="phone-link" href="${tel}">${icon('phone')}<bdi>${shop.phone}</bdi></a>
+        <a class="top-chat" aria-label="Chat on WhatsApp" href="${wa}" ${external}>${icon('whatsapp')}</a>
+        <button type="button" class="install primary" aria-label="Install app" hidden>${icon('download')}Install</button>
+        <button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false" aria-label="Open menu">${icon('menu')}${icon('x')}</button>
+      </div>
+    </div>
+  </header>`
+}
+
+function hero() {
+  return `<section class="hero" id="home" aria-labelledby="headline">
+    <div class="panorama" aria-hidden="true">
+    ${equipment.map(([name], i) => `<img class="slide${i ? '' : ' current'}" src="machines/${name}.webp"
+        srcset="machines/${name}-sm.webp 1080w, machines/${name}.webp 1920w" sizes="(max-width: 720px) 155vw, 100vw"
+        width="1920" height="803" fetchpriority="${i ? 'low' : 'high'}" alt="">`).join('')}
+    </div>
+    <div class="wrap hero-content">
+      <div class="intro">
+        <a class="location" href="${shop.profile}" ${external}>${icon('map-pin')}Khutikatia, Nagaon, Assam</a>
+        <h1 id="headline">JCB &amp; Truck <span>Repair Experts</span></h1>
+        <p>Mechanical, hydraulic and engine repairs for JCBs, excavators, heavy trucks and dumpers.</p>
+        <ul class="modes">
+          <li>${icon('wrench')}On-site breakdown service</li>
+          <li>${icon('warehouse')}Workshop with parking</li>
+        </ul>
+        <div class="actions">${call()}${chat()}${directions}</div>
+      </div>
+      <div class="gallery" role="group" aria-label="Equipment photos">
+        <button type="button" aria-label="Previous photo" data-step="-1">${icon('chevron-left')}</button>
+        <div class="indicators">
+          ${equipment.map(([,title], i) => `<button type="button" aria-label="${title}" aria-pressed="${i === 0}" data-index="${i}"></button>`).join('')}
+        </div>
+        <button type="button" aria-label="Next photo" data-step="1">${icon('chevron-right')}</button>
+        <span class="visually-hidden" role="status"></span>
+      </div>
+    </div>
+  </section>`
+}
+
+function directory() {
+  return `<section id="services" class="section wrap">
+    <div class="section-top">
+      ${heading('Our Services')}
+      <button class="text-button" data-service="all" aria-haspopup="dialog">View all services ${icon('arrow-right')}</button>
+    </div>
+    <div class="services">
+      ${services.map(s => `<button type="button" class="service-card" data-service="${s.id}" aria-haspopup="dialog">
+        <img src="machines/${s.photo}.webp" loading="lazy" width="480" height="340" alt="">
+        <span>${s.title}</span>${arrows}
+      </button>`).join('')}
+    </div>
+    <div class="exclusions">${icon('info')}<p>${notice}</p></div>
+    <div class="rescue">
+      ${icon('map-pin-plus')}
+      <div><h3>Broken down on site?</h3><p>Call us or share your location on WhatsApp. Our mechanics can come to you.</p></div>
+      <div class="actions">${call()}${chat('I need on-site breakdown help. I’ll share my location here.')}</div>
+    </div>
+  </section>`
+}
+
+function serviceDetails() {
+  return `<dialog id="details" aria-labelledby="details-title">
+    <div class="sheet-title">
+      <h2 id="details-title">All services</h2>
+      <form method="dialog"><button aria-label="Close services" autofocus>${icon('x')}</button></form>
+    </div>
+    <div class="service-list">
+      ${services.map(s => `<article id="details-${s.id}" data-enquiry="${s.enquiry}">
+        <h3>${s.title}</h3><p>${s.description}</p>
+        <ul>${s.jobs.map(job => `<li>${icon('check')}${job}</li>`).join('')}</ul>
+      </article>`).join('')}
+      <p>We offer on-site breakdown service and workshop repairs with heavy vehicle parking.</p>
+      <p class="detail-note">${notice}</p>
+    </div>
+    <div class="quote">
+      <p>Contact us for a quote and a repair time.</p>
+      <div class="actions">${call()}${chat()}</div>
+    </div>
+  </dialog>`
+}
+
+function rentals() {
+  return `<section class="section bookings" id="bookings"><div class="wrap">
+    ${heading('JCB & Truck Bookings')}
+    <div class="booking-grid">
+      ${bookings.map(b => `<article>
+        <img loading="lazy" src="machines/${b.photo}.webp" width="600" height="320" alt="">
+        <div class="booking-content">
+          <h3>${b.title}</h3><p>${b.description}</p>
+          <strong>${icon('calendar-days')}${b.note}</strong>
+          <div class="actions">${call(b.action)}${chat(b.enquiry)}</div>
+        </div>
+      </article>`).join('')}
+    </div>
+  </div></section>`
+}
+
+function videos() {
+  return `<section class="section videos wrap" id="videos">
+    <div class="social">
+      ${heading('Repair Videos')}
+      <p>We share JCB and heavy equipment repair videos with mechanics and operators across India. Follow our workshop in Assam on Facebook.</p>
+      <a class="button facebook" href="${shop.facebook}" ${external}>${icon('facebook')}Watch on Facebook ${arrows}</a>
+      <div class="networks">${socials.slice(1).map(([key, label, link]) => `<a href="${link}" ${external}>${icon(key)}${label}</a>`).join('')}</div>
+    </div>
+    <div class="shorts">
+      ${shorts.map(video => `<a href="https://www.youtube.com/shorts/${video.id}" ${external} aria-label="${video.title} on YouTube">
+        <img loading="lazy" referrerpolicy="no-referrer" src="https://i.ytimg.com/vi/${video.id}/hqdefault.jpg" alt="" width="480" height="360">
+        <span class="play">${icon('play')}</span>
+        <span class="caption">${video.title} ${arrows}</span>
+      </a>`).join('')}
+    </div>
+  </section>`
+}
+
+function crew(assets) {
+  return `<section class="section team" id="team"><div class="wrap">
+    ${heading('Meet the Team')}
+    <div class="people">${team.map(({role, photo}) => `<figure>
+      <div class="portrait">${photo
+        ? `<img src="${assets[`team/${photo}.webp`]}" width="500" height="500" alt="" loading="lazy">`
+        : `<div class="pending">${icon('user-round')}Photo pending</div>`}</div>
+      <figcaption>${role}</figcaption>
+    </figure>`).join('')}</div>
+  </div></section>`
+}
+
+function contact() {
+  return `<section id="contact" class="section contact"><div class="wrap contact-grid">
+    <div>
+      ${heading('Visit the Workshop')}
+      <address><strong>Hapa Motor Works</strong><br>${shop.street}<br>${shop.town}, ${shop.state} ${shop.postcode}, India</address>
+      <p class="parking">${icon('circle-parking')}Dedicated parking for heavy vehicles</p>
+      <div class="actions">${directions}<a class="profile" href="${shop.profile}" ${external}>Google Business Profile ${arrows}</a></div>
+    </div>
+    <div class="reach">
+      <h3>Contact us</h3>
+      <a href="${tel}">${icon('phone')}<bdi>${shop.phone}</bdi>${arrows}</a>
+      <a href="${wa}" ${external}>${icon('whatsapp')}Chat on WhatsApp${arrows}</a>
+      <a href="mailto:${shop.email}">${icon('mail')}${shop.email}${arrows}</a>
+    </div>
+  </div></section>`
+}
+
+function footer() {
+  return `<footer><div class="wrap">
+    <img src="hmw.svg" alt="" width="58" height="58" loading="lazy">
+    <span>© ${new Date().getFullYear()} Hapa Motor Works</span>
+    <button class="install" hidden>${icon('download')}Install app</button>
+    <a href="#home">Back to top ${icon('arrow-up')}</a>
+  </div></footer>
+  <div class="dock"><div class="actions">${call()}${chat()}</div></div>
+  <dialog id="install-help" aria-labelledby="install-title">
+    <div class="sheet-title"><h2 id="install-title">Install the app</h2><form method="dialog"><button autofocus aria-label="Close instructions">${icon('x')}</button></form></div>
+    <p id="install-apple">In Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. Tap <strong>Add</strong> to keep Hapa Motor Works on your phone.</p>
+    <p id="install-browser">Open your browser’s menu and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>. If neither appears, open this page in Chrome.</p>
+  </dialog>`
+}
+
+export function renderPage(base, assets) {
+  const content = `${header()}<main>${hero()}${directory()}${rentals()}${videos()}${crew(assets)}${contact()}</main>${footer()}${serviceDetails()}`
+  return `<!doctype html>
+<html lang="en-IN">
+  <head>${head(base, assets)}</head>
+  <body>${sprite()}${content}</body>
+</html>`
+}

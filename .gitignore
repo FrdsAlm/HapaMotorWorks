@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.DS_Store
+packages/
+
+# Local design references
+/prompt.md
+/hmw_logo.png
+/Gemini_Generated_Image_*.png

@@ -1,0 +1,395 @@
+@font-face {
+  font-family: Inter;
+  src: url(inter.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Anton;
+  src: url(anton.woff2) format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --ink: #101215;
+  --panel: #1a1d21;
+  --muted: #555d66;
+  --soft: #c6cbd0;
+  --line: #d8dce0;
+  --paper: #f5f6f7;
+  --accent: #ffbf00;
+  --accent-hover: #ffd04a;
+  --chat: #087e42;
+  --header: 4.25rem;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --gutter: max(5vw, 1rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  --radius: 1rem;
+  --display: Anton, Impact, 'Arial Narrow', sans-serif;
+  --dock-height: calc(4.75rem + var(--safe-bottom));
+  font-family: Inter, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--ink);
+  line-height: 1.5;
+  scroll-padding-block: calc(var(--header) + var(--safe-top)) var(--dock-height);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p, ul, figure { margin: 0 }
+body { padding-bottom: var(--dock-height); background: var(--paper) }
+ul { list-style: none; padding: 0 }
+p { text-wrap: pretty }
+a { color: inherit; text-decoration: none }
+button { font: inherit; color: inherit; background: none; cursor: pointer; padding: 0; border: 0 }
+button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+img { display: block; max-width: 100%; object-fit: cover }
+.icon { flex: none; width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.i-phone, .i-play, .i-navigation { fill: currentColor; stroke-width: 1.5 }
+[hidden] { display: none !important }
+:focus-visible { outline: 3px solid white; outline-offset: 2px; box-shadow: 0 0 0 7px #1255c8 }
+::selection { color: var(--ink); background: var(--accent) }
+.skip, .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.skip:focus { clip-path: none; width: auto; height: auto; position: fixed; top: 10px; left: 10px; background: white; padding: 1rem; z-index: 30 }
+.wrap { width: min(100% - var(--gutter) * 2, 81rem); margin-inline: auto }
+.section { padding-block: clamp(2.4rem, 4.5vw, 4.5rem) }
+h1, h2, .service-card span { font: 400 2rem/1.15 var(--display); text-transform: uppercase }
+h2 { display: flex; align-items: center; gap: .75rem; font-size: clamp(1.8rem, 3.05vw, 2.85rem) }
+h3 { font-size: clamp(1.25rem, 1.7vw, 1.5rem); letter-spacing: -.025em; line-height: 1.25 }
+.stripes {
+  display: inline-block; flex: none; transform: skew(-21deg); background: var(--accent);
+  width: .15em; height: .86em; margin-inline: .17em .54em;
+  box-shadow: .23em 0 var(--accent), .46em 0 var(--accent);
+}
+.actions { display: flex; gap: .625rem; flex-wrap: wrap; align-items: center }
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem; padding: .75rem 1.1rem;
+  font-size: .96rem; line-height: 1.25; font-weight: 720; min-height: 3.25rem;
+  border: 1px solid transparent; border-radius: .75rem; text-align: center;
+}
+.button .icon { width: 1.35em; height: 1.35em }
+.button .i-whatsapp { width: 1.47em; height: 1.47em }
+.primary { background: var(--accent); color: var(--ink) }
+.whatsapp { color: white; background: var(--chat) }
+.directions { color: white; background: #181c21be; border-color: #ffffff80 }
+.directions .i-navigation { width: 1.2em; height: 1.2em }
+.masthead {
+  position: sticky; z-index: 10; top: 0; padding-top: var(--safe-top);
+  color: white; background: var(--ink); box-shadow: 0 1px 0 #ffffff1f;
+}
+.topbar, .header-actions, .topbar a, .menu-toggle { display: flex; align-items: center }
+.topbar { min-height: var(--header); justify-content: space-between; gap: 1rem }
+.logo { flex-shrink: 0; min-height: 44px }
+.logo img { width: 8.6rem; height: auto }
+.topbar .phone-link, .topbar .top-chat { display: none }
+.header-actions { gap: .625rem }
+.header-actions .install {
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem;
+  border-radius: .75rem; padding: .55rem .9rem; font-size: .92rem; font-weight: 720;
+}
+.install .icon { width: 1.125rem; height: 1.125rem; stroke-width: 2.4 }
+.menu-toggle, .sheet-title button, .gallery > button {
+  width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center;
+}
+.menu-toggle { border: 1px solid #ffffff4a }
+.menu-toggle .icon { width: 1.5rem; height: 1.5rem }
+.menu-toggle[aria-expanded="false"] .i-x, .menu-toggle[aria-expanded="true"] .i-menu { display: none }
+nav {
+  display: none; position: absolute; top: 100%; inset-inline: 0; padding: .5rem var(--gutter) 1rem;
+  max-height: calc(100dvh - var(--header) - var(--safe-top) - var(--dock-height));
+  background: var(--ink); overflow: auto; overscroll-behavior: contain; box-shadow: 0 14px 25px #0003;
+}
+nav.open { display: block }
+nav a { position: relative; min-height: 3.25rem; border-top: 1px solid #ffffff21; font-weight: 580; font-size: 1rem }
+nav a[aria-current] { color: var(--accent) }
+nav a[aria-current]::after { content: ''; height: 3px; width: 1.5rem; border-radius: 2px; background: var(--accent); margin-inline-start: auto }
+.dock { position: fixed; z-index: 9; bottom: 0; inset-inline: 0; padding: .75rem var(--gutter) calc(.75rem + var(--safe-bottom)); background: var(--ink); box-shadow: 0 -1px 0 #ffffff30, 0 -5px 20px #0002 }
+.dock .button, .quote .button { flex: 1; padding-inline: .4rem; font-size: 1rem }
+
+/* The photo and headline share one surface, with different crops on narrow screens. */
+.hero { position: relative; color: white; background: #0a0d10; isolation: isolate; overflow: hidden }
+.panorama, .panorama::after, .slide { position: absolute; inset: 0 }
+.panorama { z-index: -1; height: 73vw; touch-action: pan-y }
+.slide { width: 100%; height: 100%; object-position: 96% center; opacity: 0 }
+.slide.current { opacity: 1 }
+.panorama::after {
+  content: '';
+  background: linear-gradient(0deg, #0a0d10, #0a0d1099 17%, transparent 44%), linear-gradient(90deg,#080c102e, transparent 70%);
+}
+.hero-content { padding-block: 59vw 2rem; position: relative }
+.location {
+  display: inline-flex; align-items: center; gap: .45rem; position: relative;
+  text-transform: uppercase; font-weight: 730; letter-spacing: .095em; font-size: .77rem;
+  color: var(--accent); line-height: 1.4;
+}
+.location::after { content: ''; position: absolute; inset: -.8rem 0 }
+.location .icon { width: 1.36em; height: 1.36em; stroke-width: 2.5 }
+h1 { font-size: clamp(2.6rem, 13.8vw, 4.6rem); line-height: 1.09; margin-block: .8rem 1rem }
+h1 span { display: block; color: var(--accent) }
+.intro p { line-height: 1.5; font-size: 1rem; max-width: 32rem; color: #edeef0 }
+.modes { display: flex; gap: .75rem; margin-block: 1.25rem 1.6rem }
+.modes li { display: flex; align-items: center; gap: .6rem; font-size: .875rem; font-weight: 580; line-height: 1.45 }
+.modes li + li { border-inline-start: 1px solid #ffffff52; padding-inline-start: .75rem }
+.modes .icon { color: var(--accent); width: 1.45rem; height: 1.45rem }
+.intro .primary, .intro .whatsapp { display: none }
+.intro .directions { width: 100% }
+.gallery { position: absolute; inset-inline-start: 0; top: 3.5vw; display: flex; align-items: center; gap: .625rem }
+.gallery > button { border: 1px solid #ffffff94; color: white; background: #080b0db3 }
+.gallery > button .icon { width: 1.5rem; height: 1.5rem }
+.indicators { display: none; align-items: center }
+.indicators button { width: 1.95rem; height: 2.75rem; display: grid; place-items: center }
+.indicators button::before { content: ''; width: 72%; height: 4px; border-radius: 5px; background: #ffffffa1 }
+.indicators button[aria-pressed="true"]::before { background: var(--accent); height: 6px }
+
+/* Repair directory */
+#services { padding-top: clamp(2rem, 3.1vw, 3.25rem) }
+.section-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap }
+.section-top, .booking-grid, .people { --title-gap: clamp(1.25rem, 2.1vw, 1.9rem) }
+.section-top { margin-bottom: var(--title-gap) }
+.text-button, .profile, .networks a, footer a, footer button { display: inline-flex; gap: .5rem; align-items: center; min-height: 2.75rem; font-size: .9rem; font-weight: 650 }
+.text-button .icon { width: 1.2rem; stroke-width: 2.4 }
+.services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem }
+.service-card, .shorts a {
+  position: relative; display: flex; align-items: end; justify-content: space-between;
+  text-align: start; background: var(--ink); color: white; isolation: isolate;
+  border-radius: var(--radius); overflow: hidden; outline: 1px solid #0002; outline-offset: -1px;
+}
+.service-card { padding: 1rem; min-height: 11rem; gap: .5rem }
+.service-card img, .shorts img, .service-card::before, .shorts a::before {
+  position: absolute; width: 100%; height: 100%; inset: 0; z-index: -2;
+}
+.service-card::before, .shorts a::before {
+  content: ''; z-index: -1; background: linear-gradient(0deg,#080b0ffe, #080b0fb8 26%, transparent 70%);
+}
+.service-card[data-service="jcb"] img { object-position: 86% center }
+.service-card[data-service="truck"] img { object-position: 90% center }
+.service-card span { font-size: clamp(1.2rem, 1.8vw, 1.675rem); line-height: 1.24 }
+.service-card .icon { width: 1.2rem; height: 1.2rem; color: var(--accent); stroke-width: 2.45; align-self: end; margin-bottom: .12rem }
+.exclusions, .rescue, .booking-content strong, .parking { display: flex; align-items: center; gap: .675rem }
+.exclusions { margin-block: 1.4rem 2rem; color: var(--muted); font-size: .92rem; align-items: flex-start }
+.exclusions .icon { width: 1.15rem }
+.rescue { background: var(--ink); color: white; padding: 1.5rem; border-radius: var(--radius); gap: 1rem; flex-wrap: wrap }
+.rescue > .icon { color: var(--accent); width: 2rem; height: 2rem }
+.rescue p { color: var(--soft); margin-top: .35rem; line-height: 1.55 }
+.rescue .actions { flex: 0 0 auto }
+
+/* Bookings, videos and team */
+.bookings, .team { background: #e9ebee }
+.booking-grid, .people { margin-top: var(--title-gap); display: grid; gap: 1.25rem }
+.booking-grid article { border-radius: var(--radius); overflow: hidden; background: white; display: flex; flex-direction: column }
+.booking-grid img { width: 100%; height: clamp(11rem, 22vw, 18rem); object-position: 80% 57% }
+.booking-content { padding: clamp(1.25rem, 2vw, 2rem); display: flex; flex-direction: column; flex: 1 }
+.booking-content p, .social p, .service-list p { color: var(--muted); margin-top: .6rem; line-height: 1.6 }
+.booking-content p { margin-bottom: 1rem }
+.booking-content strong { margin-block: auto 1.4rem; font-size: .94rem; font-weight: 620 }
+.booking-content strong .icon { width: 1.2rem }
+.videos { display: grid; align-items: center; gap: 2rem }
+.social p { margin-block: 1.2rem 1.55rem; max-width: 42ch }
+.facebook { background: #1855c5; color: white }
+.facebook .i-arrow-up-right { margin-inline-start: .5rem; width: 1rem }
+.networks { display: flex; gap: .4rem 1.25rem; flex-wrap: wrap; margin-top: .9rem }
+.networks a { font-size: .9rem; gap: .4rem }
+.networks .icon { width: 1.2rem }
+.shorts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(.5rem,1.3vw,1.25rem) }
+.shorts a { width: 100%; min-width: 0; aspect-ratio: 3/4.6; min-height: 12rem; background: var(--panel) }
+.shorts img { opacity: .88 }
+.play { position: absolute; top: 43%; left: 50%; translate: -50% -50%; width: 2.65rem; height: 2.65rem; background: #101215aa; border: 1px solid #fffc; border-radius: 50%; display: grid; place-items: center }
+.i-play { transform: translateX(1px); width: 43% }
+.caption { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 1rem; gap: .4rem; font-size: .94rem; font-weight: 620 }
+.caption .icon { width: 1rem }
+.people { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.3rem 1rem }
+.portrait { display: grid; aspect-ratio: 1; background: linear-gradient(145deg, #bac1c8, #e3e6e9); border-radius: var(--radius); overflow: hidden }
+.portrait img { width: 100%; height: 100%; object-position: center top; padding-top: 5% }
+figcaption { margin-top: .8rem; font-size: clamp(.9rem, 1.22vw, 1.075rem); font-weight: 670; text-align: center }
+.pending { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .8rem; background: #d8dce1; font-size: .9rem; color: #464e56 }
+.pending .icon { width: 2.5rem; height: 2.5rem; stroke-width: 1.4 }
+
+/* Workshop and contact */
+.contact, footer { background: var(--ink); color: white }
+.contact-grid { display: grid; gap: 2.5rem }
+address { font-style: normal; color: var(--soft); margin-top: 1.6rem; line-height: 1.65 }
+address strong { color: white; font-size: 1.125rem }
+.parking { margin-block: .85rem 1.6rem }
+.parking .icon, .reach a > .icon:first-child { color: var(--accent) }
+.contact .directions { background: var(--accent); color: var(--ink); border-color: transparent }
+.contact .actions { column-gap: 1.5rem }
+.profile .icon, .reach .i-arrow-up-right { width: 1.125rem }
+.reach { align-self: center }
+.reach h3 { margin-bottom: .7rem }
+.reach a { display: flex; align-items: center; gap: 1rem; padding-block: 1.1rem; border-bottom: 1px solid #ffffff29; font-weight: 550; overflow-wrap: anywhere }
+.reach .i-arrow-up-right { margin-inline-start: auto }
+footer .wrap { padding-block: 1.4rem; border-top: 1px solid #ffffff29; display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; font-size: .85rem; color: var(--soft) }
+footer span { margin-inline-end: auto }
+footer button { margin-inline-end: 1rem }
+footer .icon { width: 1.1rem }
+
+/* Native dialogs keep keyboard focus on the selected repair. */
+html:has(dialog[open]) { overflow: hidden }
+dialog { background: white; color: var(--ink); width: min(92%, 32rem); max-height: 86dvh; padding: 0; border: 0; border-radius: 1.25rem; overscroll-behavior: contain }
+dialog::backdrop { background: #070b10ba }
+.sheet-title { display: flex; position: sticky; top: 0; gap: .75rem; align-items: center; justify-content: space-between; background: var(--ink); color: white; padding: 1.1rem 1.5rem }
+.sheet-title h2 { font-size: 1.75rem }
+.sheet-title button { border: 1px solid #ffffff75 }
+.service-list, #install-help p { padding: 1.5rem }
+.service-list article { padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line) }
+.service-list article:first-child p { margin-top: 0 }
+.service-list article h3 + p { margin-top: .5rem }
+.service-list ul { margin-top: 1rem; display: grid; gap: .75rem }
+.service-list li { display: flex; gap: .6rem; font-weight: 560 }
+.service-list .icon { color: var(--chat); stroke-width: 2.5; width: 1.175rem }
+.detail-note { font-size: .9rem }
+.quote { position: sticky; bottom: 0; background: white; border-top: 1px solid var(--line); padding: 1rem 1.5rem 1.4rem }
+.quote p { margin-bottom: .8rem; font-size: .94rem; font-weight: 600 }
+
+@media (max-width: 34rem) {
+  .service-card { padding: .875rem; min-height: 10.8rem; gap: .25rem }
+  .service-card .icon { width: 1.1rem }
+  .section-top h2 { font-size: 1.65rem; gap: .6rem }
+  .text-button { font-size: .82rem; gap: .35rem }
+  .text-button .icon { width: 1rem }
+  .booking-content .actions, .rescue .actions { width: 100% }
+  .booking-content .button, .rescue .button { padding-inline: .6rem; flex: 1 1 auto; font-size: .9rem }
+  .rescue { padding: 1.25rem }
+  .rescue > .icon { display: none }
+  .caption { font-size: .82rem; padding: .65rem .5rem; line-height: 1.35; overflow-wrap: anywhere }
+  .shorts a { border-radius: .8rem }
+  .shorts a::before { background: linear-gradient(0deg,#080b0f, #080b0fba 24%, transparent 63%) }
+  .caption .icon { display: none }
+  .networks { gap: .15rem .9rem }
+  .networks a { font-size: .83rem }
+  .service-list, .sheet-title, .quote { padding: 1rem }
+  .sheet-title h2 { font-size: 1.5rem }
+}
+@media (max-width: 23rem) {
+  .topbar { gap: .5rem }
+  .topbar .logo img { width: 7.25rem }
+  .header-actions .install { padding-inline: .65rem }
+  .dock .button, .quote .button { font-size: .92rem }
+  .modes li { font-size: .8rem; gap: .4rem }
+  .modes .icon { width: 1.125rem }
+  .modes { gap: .55rem }
+  .modes li + li { padding-inline-start: .55rem }
+  .service-card { flex-direction: column-reverse; align-items: flex-start }
+  .service-card .icon { width: 1.35rem; margin: 0; filter: drop-shadow(0 1px 2px #000) }
+  .booking-content .button { flex-basis: 100% }
+  .section-top h2 { font-size: 1.5rem }
+  .text-button { font-size: .75rem }
+  .reach a { gap: .6rem; font-size: .9rem }
+}
+@media (min-width: 34.01rem) {
+  .gallery { inset-inline: auto 0; top: auto; bottom: 2rem }
+  .indicators { display: flex }
+  .intro .directions { width: auto }
+  .modes { gap: 1rem }
+  .modes li + li { padding-inline-start: 1rem }
+  .service-card { min-height: 13rem }
+  .people { grid-template-columns: repeat(3, minmax(0,1fr)) }
+  .shorts a { aspect-ratio: 3/4 }
+  .rescue div:first-of-type { flex: 1 1 18rem }
+}
+@media (min-width: 45.01rem) {
+  :root { --header: 5rem; --dock-height: 0px }
+  .panorama { height: auto }
+  .slide { object-position: 73% center }
+  .panorama::after {
+    background: linear-gradient(90deg, #080b0ff7, #080b0fd1 26%, #080b0f66 54%, transparent 76%),
+                linear-gradient(0deg, #06080bb8, transparent 22%);
+  }
+  .hero-content { padding-block: 4rem; min-height: clamp(32rem, 43vw, 42rem); display: flex; align-items: center }
+  .intro { width: 62% }
+  h1 { font-size: clamp(3.5rem, 6.15vw, 5.95rem); margin-block: 1.1rem 1.3rem; line-height: 1.075 }
+  .location { font-size: .85rem; letter-spacing: .115em }
+  .intro p { font-size: clamp(1.03rem, 1.39vw, 1.25rem); max-width: 27em; line-height: 1.55 }
+  .intro .primary, .intro .whatsapp { display: inline-flex }
+  .intro .actions { width: max-content; max-width: 88vw; gap: .75rem }
+  .intro .button { min-height: 3.5rem; font-size: 1.02rem; padding-inline: 1.3rem }
+  .modes { margin-block: 1.65rem 2rem }
+  .modes li { font-size: clamp(.875rem, 1.13vw, 1rem) }
+  .gallery { bottom: 1.75rem }
+  .booking-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .booking-content .button { padding-inline: .85rem }
+  .people { grid-template-columns: repeat(5, minmax(0,1fr)) }
+  .contact-grid { grid-template-columns: 1.2fr 1fr; gap: 8vw }
+  .header-actions { gap: .8rem }
+  .header-actions .phone-link, .header-actions .top-chat { display: flex; justify-content: center; gap: .65rem; font-weight: 710; border-radius: .72rem; min-height: 3rem }
+  .phone-link { background: var(--accent); color: var(--ink); padding: .7rem 1.1rem }
+  .phone-link .icon { width: 1.18rem }
+  .top-chat { width: 3rem; border: 1px solid #ffffff57; color: #46dc88 }
+  .top-chat .icon { width: 1.6rem; height: 1.6rem }
+  .dock { display: none }
+  .logo img { width: 10.5rem }
+}
+@media (min-width: 45.01rem) and (max-width: 62rem) {
+  .slide { object-position: 59% center }
+  .intro p { max-width: 24rem }
+  .gallery { top: 1.5rem; bottom: auto }
+  .indicators { display: none }
+  .panorama::after { background: linear-gradient(90deg,#080b0ff7, #080b0fcc 32%, transparent 85%), linear-gradient(0deg,#06080bb8,transparent 35%) }
+  .booking-content .button { flex: 1 1 100% }
+  .modes { width: 115% }
+  .modes li { font-size: .85rem }
+  .people { gap: .7rem }
+}
+@media (min-width: 62.01rem) {
+  :root { --gutter: max(5.6vw, env(safe-area-inset-left), env(safe-area-inset-right)); --header: 5.375rem }
+  .services { grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(1rem,1.5vw,1.5rem) }
+  .service-card { min-height: clamp(12rem, 16vw, 14.75rem); padding: 1.3rem }
+  .service-card .icon { width: 1.45rem; height: 1.45rem }
+  .videos { grid-template-columns: .87fr 1.4fr; gap: 4vw }
+  .shorts a { aspect-ratio: 3/4.4 }
+  .rescue { padding: 1.7rem 2rem; gap: 1.4rem }
+  .rescue > .icon { width: 2.55rem; height: 2.55rem }
+  .menu-toggle, .header-actions .install { display: none }
+  nav, nav.open {
+    position: static; display: flex; gap: clamp(1rem, 2vw, 2.25rem);
+    max-height: none; overflow: visible; box-shadow: none; padding: 0;
+  }
+  nav a { font-size: clamp(.875rem, 1.11vw, 1rem); border: none; min-height: 3rem; font-weight: 570 }
+  nav a[aria-current]::after { position: absolute; width: 100%; bottom: 0; left: 0 }
+  .intro { width: 54% }
+  .hero-content { padding-block: clamp(3.25rem, 4.65vw, 5rem) }
+  .modes { gap: 1.3rem }
+  .modes li + li { padding-inline-start: 1.3rem }
+  .intro .button { padding-inline: clamp(1.3rem,1.8vw,1.9rem); font-size: 1.0625rem; min-height: 3.65rem }
+  .intro .primary { min-width: 10rem }
+}
+@media (min-width: 62.01rem) and (max-width: 73rem) {
+  .logo img { width: 9rem }
+  .header-actions { gap: .5rem }
+  .header-actions .phone-link { font-size: .9rem; padding-inline: .7rem }
+  .intro .button { min-height: 3.25rem; padding-inline: 1.15rem; font-size: 1rem }
+  .intro .primary { min-width: 9rem }
+  .gallery { bottom: 1.5rem }
+  .service-card { padding-inline: 1rem }
+}
+@media (min-width: 100rem) {
+  .hero-content { min-height: min(42vw, 49rem) }
+  .slide { object-fit: contain; object-position: 76% bottom; background: #0c1015 }
+  .panorama { width: min(100%, 117.6rem); margin-inline: auto }
+  .panorama::after { background: linear-gradient(90deg,#0a0d10, #080b0fbe 27%, transparent 69%, transparent 95%,#0a0d10),linear-gradient(0deg,#06080bb8,transparent 22%) }
+}
+@media (max-height: 32rem) {
+  .sheet-title, .quote { position: static }
+  :root { --header: 3.625rem }
+  .logo img { width: 8.5rem }
+}
+@media (hover:hover) {
+  nav a:hover, .profile:hover, footer :is(a,button):hover { color: var(--accent) }
+  .primary:hover, .phone-link:hover, .contact .directions:hover { background: var(--accent-hover) }
+  .whatsapp:hover { background: #066b39 }
+  .facebook:hover { background: #1749a4 }
+  .directions:hover, .top-chat:hover, .gallery > button:hover, .sheet-title button:hover { background: #30373f; border-color: white }
+  .networks a:hover, .text-button:hover, .reach a:hover, .location:hover { text-decoration: underline; text-underline-offset: .3em }
+  .service-card:hover, .shorts a:hover { color: var(--accent) }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root { scroll-behavior: smooth }
+  .button, .topbar a, button, .shorts a { transition: color .15s, background-color .15s, border-color .15s, transform .15s ease-out }
+  .slide { transition: opacity .4s ease-out }
+  .button:active, button:active { transform: scale(.96) }
+  .service-card img, .shorts img { transition: transform .35s ease-out }
+  @media (hover:hover) {
+    .service-card:hover img, .shorts a:hover img { transform: scale(1.045) }
+  }
+}
