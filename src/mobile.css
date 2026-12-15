@@ -1,0 +1,403 @@
+/* Phone and standalone layouts share the same media query on the stylesheet link. */
+:root {
+  --gutter: max(1rem, 4.35vw, env(safe-area-inset-left), env(safe-area-inset-right));
+  --header: 4.375rem;
+  --bar: 4.5rem;
+  --radius: 1rem;
+  --line: #ffffff15;
+  --panel: #1c1f23;
+  --muted: #b6bcc4;
+  --paper: var(--ink);
+  color: #f7f7f8;
+  color-scheme: dark;
+  scroll-behavior: auto;
+}
+body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  padding: 0;
+}
+.web-only, .hero, .menu-toggle, #navigation, .topbar .phone-link, .topbar .top-chat, footer,
+.exclusions, .rescue, .booking-grid, .stripes, .social, .service-card .i-arrow-up-right,
+.team h2, .contact h2 { display: none }
+
+.masthead { box-shadow: none }
+.wrap { width: 100% }
+.topbar {
+  margin-inline: auto;
+  max-width: 44rem;
+  padding-inline: var(--gutter);
+  gap: .5rem;
+}
+.topbar .logo img { width: clamp(6.4rem, 33vw, 8.25rem) }
+.header-actions { gap: .5rem }
+.topbar .workshop-location {
+  display: flex;
+  gap: .3rem;
+  font-size: .8rem;
+  line-height: 1.3;
+  font-weight: 590;
+  min-height: 2.75rem;
+}
+.workshop-location .i-map-pin { color: var(--accent); width: 1.1rem }
+.workshop-location .i-chevron-down { color: var(--muted); width: .95rem }
+.header-actions .install {
+  display: flex;
+  gap: 0;
+  justify-content: center;
+  flex: none;
+  font-size: 0;
+  background: var(--panel);
+  color: var(--accent);
+  padding: 0;
+  width: 2.75rem;
+  border-radius: 50%;
+}
+.header-actions .install .icon { width: 1.25rem; height: 1.25rem }
+body[data-screen]:not([data-screen="home"]) .topbar { display: grid; grid-template-columns: 2.75rem 1fr 2.75rem }
+body[data-screen]:not([data-screen="home"]) .topbar :is(.logo, .header-actions) { display: none }
+body[data-screen]:not([data-screen="home"]) .back-home {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--panel);
+  min-height: 2.75rem;
+}
+.topbar .screen-title {
+  display: block;
+  text-align: center;
+  font-size: 1.18rem;
+  font-weight: 720;
+  letter-spacing: -.025em;
+}
+body[data-screen="home"] .screen-title { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+
+/* Only the active panel scrolls. The header and navigation stay outside it. */
+main { min-width: 0; min-height: 0 }
+main > * {
+  display: block;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+  padding: .25rem var(--gutter) 2.25rem;
+  margin: auto;
+  max-width: 44rem;
+  scroll-padding-block: 1rem 2rem;
+}
+main > .section { display: block; padding: .25rem var(--gutter) 2.25rem }
+body[data-screen] main > :not(.current-screen) { display: none }
+/* Keep links and contact details reachable while the app script loads. */
+body:not([data-screen]) main { overflow-y: auto }
+body:not([data-screen]) main > * { height: auto }
+main > *::-webkit-scrollbar { display: none }
+h2, h2.app-only, .section-top h2, .sheet-title h2 {
+  display: flex;
+  font: 720 1.22rem/1.3 Inter, sans-serif;
+  text-transform: none;
+  letter-spacing: -.035em;
+  gap: 0;
+}
+h2 .app-only { display: inline }
+h3 { font-size: 1.05rem }
+
+/* Dashboard */
+.breakdown {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  min-height: clamp(8.65rem, 37vw, 11.75rem);
+  border-radius: 1.15rem;
+  text-align: left;
+  padding: 1.1rem;
+  background: linear-gradient(90deg, #101317f2 0%, #101317ae 33%, #10131700 72%),
+    url(machines/hero-sm.webp) right center / cover no-repeat;
+  box-shadow: inset 0 0 0 1px #ffffff1c;
+}
+.breakdown strong { font-size: clamp(1.22rem, 5.8vw, 1.75rem); line-height: 1.25; letter-spacing: -.04em; font-weight: 770 }
+.breakdown > span:not(.get-help) { color: #e1e3e6; font-size: .865rem; margin-top: .13rem }
+.get-help {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  font-size: .86rem;
+  font-weight: 730;
+  color: var(--ink);
+  background: var(--accent);
+  border-radius: 2rem;
+  padding: .55rem .95rem;
+  margin-top: .95rem;
+}
+.get-help .icon { width: 1.05rem; height: 1.05rem; stroke-width: 2.5 }
+#services, .bookings { padding: 1.3rem 0 0 }
+.section-top { margin-bottom: .8rem; gap: .25rem }
+.text-button {
+  min-height: 2.75rem;
+  margin-block: -.625rem;
+  color: var(--accent);
+  gap: .3rem;
+  font-size: .825rem;
+  font-weight: 620;
+}
+.text-button .icon { width: 1rem; height: 1rem }
+.services { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .72rem }
+.service-card {
+  flex-direction: row;
+  min-height: clamp(6.5rem, 28vw, 10rem);
+  padding: .75rem .55rem .7rem .75rem;
+  align-items: flex-end;
+  gap: .12rem;
+  border-radius: .9rem;
+  outline: none;
+}
+.service-card::before {
+  background: linear-gradient(0deg, #090b0ffe, #090b0fe5 17%, #090b0f20 55%, transparent);
+  box-shadow: inset 0 0 0 1px #ffffff1c;
+  border-radius: inherit;
+}
+.service-card span {
+  font: 675 clamp(.81rem, 3.53vw, 1.02rem)/1.25 Inter, sans-serif;
+  text-transform: none;
+  letter-spacing: -.025em;
+  text-shadow: 0 1px 4px #000;
+}
+.service-card .i-chevron-right {
+  display: block;
+  width: 1rem;
+  height: 1.1rem;
+  margin: 0;
+  color: white;
+  stroke-width: 2.1;
+}
+.service-card[data-service="jcb"] img { object-position: 92% center }
+.service-card[data-service="truck"] img { object-position: 87% center }
+.bookings, .team { background: none }
+.hire-options, .profiles, .reels { display: grid; gap: .625rem }
+.hire-options { margin-top: .8rem; border-radius: var(--radius); background: var(--panel); padding-inline: .7rem; gap: 0 }
+.hire-options button, .profiles a, .reels a, .workshop-links a {
+  display: flex;
+  gap: .8rem;
+  text-align: left;
+  align-items: center;
+  padding-block: .65rem;
+  font-weight: 610;
+}
+.hire-options button + button { border-top: 1px solid var(--line) }
+.hire-options img { width: 3.65rem; height: 2.86rem; border-radius: .6rem; object-position: 87% center }
+.hire-options span, .profiles span { flex: 1; font-weight: 450; font-size: .79rem; color: var(--muted); line-height: 1.5 }
+.hire-options strong, .profiles strong { display: block; font-size: .96rem; font-weight: 655; color: white; letter-spacing: -.02em }
+.hire-options .icon { color: var(--muted); width: 1.15rem }
+.workshop-links { display: grid; grid-template-columns: 1fr 1fr; gap: .72rem; margin-top: .875rem }
+.workshop-links a {
+  justify-content: center;
+  gap: .6rem;
+  min-height: 3rem;
+  border-radius: .85rem;
+  background: var(--panel);
+  font-size: .9rem;
+}
+.workshop-links .icon { color: var(--accent); width: 1.15rem; height: 1.15rem }
+
+/* Bottom actions */
+.app-bar {
+  position: relative;
+  z-index: 5;
+  top: auto;
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: 0;
+  padding: 0 max(.2rem, env(safe-area-inset-left)) var(--safe-bottom) max(.2rem, env(safe-area-inset-right));
+  overflow: visible;
+  max-height: none;
+  background: #191c20;
+  border-top: 1px solid #ffffff15;
+  box-shadow: 0 -6px 24px #0002;
+}
+.app-bar a {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: .35rem;
+  color: #bbc0c8;
+  font-size: .71rem;
+  font-weight: 540;
+  line-height: 1.25;
+  min-height: var(--bar);
+  position: relative;
+  padding-bottom: .74rem;
+  border: 0;
+}
+.app-bar .icon { height: 1.46rem; width: 1.46rem; stroke-width: 1.85 }
+.app-bar .i-whatsapp { width: 1.58rem; height: 1.58rem }
+.app-bar .i-phone { fill: none }
+.app-bar .follow span {
+  position: absolute;
+  bottom: 1.96rem;
+  width: 3.6rem;
+  height: 3.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--accent);
+  box-shadow: 0 0 0 .3rem var(--ink), 0 3px 12px #0003;
+}
+.app-bar .i-play { width: 1.6rem; height: 1.6rem }
+.app-bar a[aria-current] { color: var(--accent); font-weight: 715 }
+.app-bar a[aria-current]::after { content: none }
+.app-bar a[aria-current] :is(.i-house, .i-map-pin) { fill: #ffbf0033; stroke-width: 2.3 }
+.app-bar a:focus-visible, .service-card:focus-visible { outline: 3px solid white; outline-offset: -3px }
+.skip:focus { color: var(--ink) }
+
+/* Social and workshop screens */
+.profiles a, .reels a { padding: .9rem; border-radius: .9rem; background: var(--panel) }
+.profiles .icon { height: 1.75rem; width: 1.75rem }
+.profiles span { min-width: 0; overflow-wrap: anywhere }
+.profiles b { color: var(--ink); padding: .48rem .85rem; border-radius: 2rem; font-size: .8rem; background: var(--accent) }
+.i-facebook { color: #559cff }
+.i-instagram { color: #ff719f }
+.i-youtube { color: #ff4747 }
+.videos h2 { margin-block: 1.6rem .7rem }
+.shorts { gap: .55rem }
+.shorts a { min-height: 10rem; aspect-ratio: 3 / 4.8; border-radius: .75rem }
+.shorts a:has(img[hidden]) {
+  background: linear-gradient(#10121580, #101215b0), url(machines/breakdown.webp) center / cover;
+}
+.shorts a:first-child:has(img[hidden]) { background-image: linear-gradient(#10121580, #101215b0), url(machines/hydraulics.webp) }
+.shorts a:last-child:has(img[hidden]) { background-position: right }
+.caption { font-size: .8rem; line-height: 1.35; padding: .6rem }
+.caption .icon { display: none }
+.reels { gap: .6rem }
+.reels h2 { margin-bottom: .1rem }
+.reels .i-arrow-up-right { margin-left: auto; width: 1rem; color: var(--muted) }
+.people { margin-top: 0; grid-template-columns: repeat(2,minmax(0,1fr)) }
+.portrait, .pending { background: var(--panel); color: var(--muted) }
+/* Keep the address and navigation independent of the embedded Google map. */
+.contact-grid { grid-template-columns: minmax(0, 1fr); gap: .85rem }
+.contact-grid > div { padding: 1rem; border-radius: var(--radius); background: var(--panel) }
+.map-preview {
+  display: block;
+  height: clamp(12.5rem, 25dvh, 20rem);
+  margin: -1rem -1rem .75rem;
+  border-radius: var(--radius) var(--radius) 0 0;
+  overflow: hidden;
+  background: #21262c;
+}
+.map-preview iframe { display: block; width: 100%; height: 100%; border: 0 }
+.map-offline {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  height: 100%;
+  gap: .3rem;
+  background:
+    radial-gradient(ellipse at 50% 85%, #171c22 5%, transparent 70%),
+    repeating-radial-gradient(circle at 50% 40%, transparent 0 22px, #ffffff0c 23px 24px),
+    radial-gradient(circle at 50% 40%, #ffbf0026, transparent 42%);
+}
+.map-offline > .icon { width: 2.8rem; height: 2.8rem; color: var(--accent); stroke-width: 1.7; margin-bottom: .3rem }
+.map-offline span { color: var(--soft); font-size: .83rem; font-variant-numeric: tabular-nums }
+.map-offline button { display: flex; gap: .45rem; align-items: center; min-height: 2.75rem; font-size: .85rem; font-weight: 650; color: var(--accent) }
+.map-offline button .icon { width: 1rem; height: 1rem }
+address { margin: 0; line-height: 1.5; font-size: .93rem }
+address strong { font-size: 1.24rem; line-height: 1.8; letter-spacing: -.025em }
+.parking { font-size: .86rem; gap: .45rem; margin: .6rem 0 .8rem }
+.parking .icon { width: 1.12rem }
+.contact .actions { gap: .25rem .65rem }
+.contact .directions { flex: 1; padding-inline: .4rem }
+.actions .share-location {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: .75rem;
+  background: #ffffff0d;
+  border: 1px solid #ffffff26;
+}
+.contact .profile { width: 100%; justify-content: center; margin-bottom: -.5rem; color: var(--soft); font-size: .86rem }
+.location-status:not(:empty) { display: block; margin-top: .6rem; color: var(--accent); text-align: center; font-size: .84rem }
+.reach h3 { margin-bottom: .25rem }
+.reach a { gap: .5rem; font-size: .91rem; padding-block: .67rem; min-height: 2.75rem }
+.reach a:last-child { border-bottom: 0; margin-bottom: -.65rem }
+.reach a .icon { width: 1.1rem }
+
+/* Sheets */
+dialog {
+  width: min(100%, 36rem);
+  max-width: 100%;
+  max-height: calc(95dvh - var(--safe-top));
+  margin: auto auto 0;
+  border-radius: 1.5rem 1.5rem 0 0;
+  color: white;
+  background: var(--panel);
+  padding-bottom: var(--safe-bottom);
+}
+.sheet-title {
+  position: sticky;
+  touch-action: none;
+  user-select: none;
+  background: var(--panel);
+  padding: 1.25rem 1.2rem .6rem;
+}
+.sheet-title::before {
+  position: absolute;
+  top: .55rem;
+  left: 50%;
+  transform: translateX(-50%);
+  content: '';
+  height: .25rem;
+  width: 2.6rem;
+  background: #676b71;
+  border-radius: .25rem;
+}
+.sheet-title button { background: #ffffff0e; border: 0 }
+.service-list, #enquiry article, #install-help p { padding: .25rem 1.2rem 1.2rem }
+.service-list p, #enquiry p { color: #c3c9cf }
+.service-list .icon { color: var(--accent) }
+.service-list li { font-size: .93rem }
+#enquiry img { width: 100%; height: clamp(6rem, 22dvh, 12rem); margin-bottom: 1rem; border-radius: .9rem; object-position: 90% center }
+#enquiry strong { display: block; margin-top: .8rem; font-size: .94rem }
+.quote { background: var(--panel); padding: .9rem 1rem calc(.9rem + var(--safe-bottom)); margin-bottom: calc(-1 * var(--safe-bottom)) }
+.quote p { font-size: .86rem }
+.quote .button { font-size: .94rem }
+@media (max-width: 23.5rem) {
+  .topbar .logo img { width: 6.1rem }
+  .topbar .workshop-location { font-size: .73rem; gap: .15rem }
+  .header-actions, .topbar { gap: .25rem }
+  .service-card { padding: .7rem .52rem }
+  .service-card .i-chevron-right { display: none }
+  .service-card span { font-size: .77rem }
+  .profiles a { padding-inline: .65rem; gap: .5rem }
+  .profiles b { padding-inline: .55rem }
+  .profiles span { font-size: .71rem }
+  .app-bar a { font-size: .64rem }
+  .quote .button { font-size: .85rem; gap: .4rem }
+  .reach a { font-size: .79rem }
+}
+@media (max-width: 26rem) and (min-height: 48rem) and (max-height: 54rem) {
+  .service-card { min-height: 26.8vw }
+  .hire-options button { padding-block: .57rem }
+  .workshop-links { margin-top: .75rem }
+}
+@media (max-height: 32rem) {
+  :root { --header: 3rem; --bar: 3.45rem }
+  .app-bar a { padding-bottom: .35rem; gap: .1rem }
+  .app-bar .follow span { width: 2.5rem; height: 2.5rem; bottom: 1.42rem }
+  .app-bar .icon { width: 1.2rem; height: 1.2rem }
+  .sheet-title { position: relative }
+}
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes show-screen { from { transform: translateY(.45rem); opacity: .65 } }
+  @keyframes show-sheet { from { transform: translateY(100%) } }
+  .current-screen { animation: show-screen .18s ease-out }
+  dialog[open] { animation: show-sheet .24s cubic-bezier(.15,.8,.25,1) }
+  .app-bar a, .workshop-links a, .profiles a, .reels a { transition: transform .13s }
+  .app-bar a:active, .workshop-links a:active, .profiles a:active, .reels a:active,
+  .hire-options button:active, .service-card:active, .breakdown:active { transform: scale(.97) }
+}

@@ -3,6 +3,7 @@ const toggle = document.querySelector('.menu-toggle')
 const links = [...nav.querySelectorAll('a')]
 const sections = links.map(link => document.querySelector(link.hash))
 const header = document.querySelector('.masthead')
+const appLayout = matchMedia(document.querySelector('#mobile-css').media)
 
 function setMenu(open) {
   nav.classList.toggle('open', open)
@@ -27,6 +28,7 @@ document.addEventListener('keydown', event => {
 
 let active
 function highlightSection() {
+  if (appLayout.matches) return
   const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2
   const target = sections.findIndex(section => '#' + section.id === location.hash)
   const atTarget = target >= 0 && sections[target].getBoundingClientRect().top >= header.offsetHeight - 2
@@ -75,24 +77,203 @@ hero.addEventListener('touchend', event => {
   touch = null
 })
 
-const details = document.querySelector('#details')
-const chat = details.querySelector('.whatsapp')
-const chatBase = chat.href
-document.querySelectorAll('[data-service]').forEach(button => {
-  button.addEventListener('click', () => {
-    const id = button.dataset.service
-    const article = details.querySelector('#details-' + id)
-    details.querySelector('#details-title').textContent = article?.querySelector('h3').textContent ?? 'All services'
-    details.querySelectorAll('article').forEach(item => {
-      item.hidden = !!article && item !== article
-      item.querySelector('h3').hidden = !!article
+// Use the existing section URLs for standalone shortcuts and desktop links.
+const screens = [...document.querySelectorAll('main > *')]
+const titles = {home: 'Hapa Motor Works', videos: 'Follow us', team: 'Our team', contact: 'Location'}
+const screenTitle = document.querySelector('.screen-title')
+const tabLinks = document.querySelectorAll('.app-bar a[href^="#"]')
+const positions = new Map()
+let currentScreen
+
+// Load the third-party map only when the visitor opens Location.
+const mapFrame = document.querySelector('.map-preview iframe')
+const mapFallback = document.querySelector('.map-offline')
+const mapMessage = mapFallback.querySelector('strong')
+const retryMap = mapFallback.querySelector('button')
+let checkingMap = false
+
+async function updateMap() {
+  if (!navigator.onLine) {
+    mapFrame.hidden = true
+    mapFrame.removeAttribute('src')
+    mapFallback.hidden = false
+    mapMessage.textContent = 'Map offline'
+    retryMap.hidden = true
+    return
+  }
+  if (currentScreen?.id !== 'contact' || checkingMap || !mapFrame.hidden) return
+  checkingMap = true
+  retryMap.hidden = true
+  mapMessage.textContent = 'Loading map…'
+  try {
+    // A cached PWA can report "online" without a route to Maps. Cross-origin
+    // iframes also fire load on network failures, so check reachability first.
+    await fetch(mapFrame.dataset.src, {
+      method: 'HEAD', mode: 'no-cors', credentials: 'omit', cache: 'no-store',
+      signal: AbortSignal.timeout(6000)
     })
-    chat.href = article ? chatBase + '?text=' + encodeURIComponent(article.dataset.enquiry) : chatBase
-    details.showModal()
-    details.scrollTop = 0
+    if (!navigator.onLine || currentScreen?.id !== 'contact') return
+    mapFrame.src = mapFrame.dataset.src
+    mapFrame.hidden = false
+    mapFallback.hidden = true
+  } catch {
+    if (navigator.onLine) {
+      mapMessage.textContent = 'Map unavailable'
+      retryMap.hidden = false
+    }
+  } finally {
+    checkingMap = false
+  }
+}
+retryMap.addEventListener('click', updateMap)
+window.addEventListener('online', updateMap)
+window.addEventListener('offline', updateMap)
+
+const shareLocation = document.querySelector('.share-location')
+const locationStatus = document.querySelector('.location-status')
+const locationLink = document.querySelector('#contact .profile')
+shareLocation.hidden = !(navigator.share || navigator.clipboard?.writeText)
+if (!navigator.share) shareLocation.setAttribute('aria-label', 'Copy location link')
+shareLocation.addEventListener('click', async () => {
+  locationStatus.textContent = ''
+  const url = locationLink.href
+  try {
+    if (navigator.share) {
+      const title = document.querySelector('#contact address strong').textContent
+      await navigator.share({title, text: title, url})
+    } else {
+      await navigator.clipboard.writeText(url)
+      locationStatus.textContent = 'Location link copied'
+    }
+  } catch (error) {
+    if (error.name !== 'AbortError') locationStatus.textContent = 'Open the Google Business Profile to share the location.'
+  }
+})
+
+function renderScreen() {
+  const target = sections.find(section => '#' + section.id === location.hash)
+  if (!appLayout.matches) {
+    if (currentScreen) {
+      currentScreen.classList.remove('current-screen')
+      currentScreen = null
+      delete document.body.dataset.screen
+      target?.scrollIntoView({behavior: 'instant'})
+      highlightSection()
+    }
+    return
+  }
+  const next = target?.closest('main > *') || screens[0]
+  if (currentScreen !== next) {
+    if (currentScreen) {
+      positions.set(currentScreen, currentScreen.scrollTop)
+      currentScreen.classList.remove('current-screen')
+    }
+    next.classList.add('current-screen')
+    document.body.dataset.screen = next.id
+    screenTitle.textContent = titles[next.id]
+    for (const link of tabLinks) {
+      if (link.hash === '#' + next.id) link.setAttribute('aria-current', 'page')
+      else link.removeAttribute('aria-current')
+    }
+    next.scrollTop = positions.get(next) || 0
+    if (currentScreen) {
+      const focusTarget = next.id === 'home' ? document.querySelector('.logo') : screenTitle
+      focusTarget.focus({preventScroll: true})
+    }
+    currentScreen = next
+    locationStatus.textContent = ''
+    updateMap()
+  }
+  if (target && target !== next && !history.state?.sheet) target.scrollIntoView({block: 'start'})
+}
+
+document.querySelectorAll('.logo, .back-home, .workshop-location, .workshop-links a[href^="#"], .app-bar a[href^="#"], .skip').forEach(link => {
+  link.addEventListener('click', event => {
+    if (!appLayout.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    if (link.classList.contains('back-home') && history.state?.fromHome) {
+      history.back()
+    } else if (link.hash === '#' + currentScreen.id) {
+      if (location.hash && location.hash !== link.hash) history.replaceState(null, '', link.hash)
+      currentScreen.scrollTop = 0
+    } else {
+      history.pushState({fromHome: currentScreen.id === 'home'}, '', link.hash)
+      renderScreen()
+    }
+    if (link.classList.contains('skip')) document.querySelector('.breakdown').focus()
   })
 })
+
+const details = document.querySelector('#details')
+const enquiry = document.querySelector('#enquiry')
+const chatBase = details.querySelector('.whatsapp').href
+function openSheet(sheet, id) {
+  const article = document.getElementById(sheet.id + '-' + id)
+  const title = article?.dataset.title || article?.querySelector('h3')?.textContent || 'All services'
+  sheet.querySelector('h2').textContent = title
+  for (const item of sheet.querySelectorAll('article')) {
+    item.hidden = !!article && item !== article
+    if (sheet === details) item.querySelector('h3').hidden = !!article
+  }
+  sheet.querySelector('.whatsapp').href = article ? chatBase + '?text=' + encodeURIComponent(article.dataset.enquiry) : chatBase
+  sheet.showModal()
+  sheet.scrollTop = 0
+}
+
+document.querySelectorAll('[data-service], [data-enquiry-id]').forEach(button => {
+  button.addEventListener('click', () => {
+    const sheet = button.dataset.service ? details : enquiry
+    const id = button.dataset.service || button.dataset.enquiryId
+    if (appLayout.matches) history.pushState({sheet: sheet.id, id}, '')
+    openSheet(sheet, id)
+  })
+})
+
+// Keep Back/Forward in sync with sheets as well as screen navigation.
+function restoreView() {
+  const {sheet, id} = history.state || {}
+  const open = document.querySelector('dialog[open]')
+  if (open && open.id !== sheet) open.close()
+  renderScreen()
+  if (appLayout.matches && sheet && open?.id !== sheet) {
+    openSheet(sheet === details.id ? details : enquiry, id)
+  }
+}
+restoreView()
+window.addEventListener('popstate', restoreView)
+window.addEventListener('hashchange', renderScreen)
+appLayout.addEventListener('change', () => {
+  setMenu(false)
+  restoreView()
+})
+
+// Limit dragging to the sheet header so lists inside the sheet scroll normally.
+function enableSwipeDismiss(dialog) {
+  const handle = dialog.querySelector('.sheet-title')
+  let start
+  handle.addEventListener('pointerdown', event => {
+    if (!appLayout.matches || !event.isPrimary || event.button !== 0 || event.target.closest('button')) return
+    start = event.clientY
+    handle.setPointerCapture(event.pointerId)
+  })
+  handle.addEventListener('pointermove', event => {
+    if (start === undefined || !handle.hasPointerCapture(event.pointerId)) return
+    dialog.style.translate = '0 ' + Math.max(0, event.clientY - start) + 'px'
+  })
+  handle.addEventListener('pointerup', event => {
+    if (start !== undefined && event.isPrimary && event.clientY - start >= Math.min(85, dialog.offsetHeight * .25)) dialog.close()
+  })
+  handle.addEventListener('lostpointercapture', () => {
+    start = undefined
+    dialog.style.translate = ''
+  })
+}
+
 document.querySelectorAll('dialog').forEach(dialog => {
+  enableSwipeDismiss(dialog)
+  dialog.addEventListener('close', () => {
+    if (history.state?.sheet === dialog.id && !dialog.open) history.back()
+  })
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return
     const box = dialog.getBoundingClientRect()

@@ -18,6 +18,7 @@
   "shortcuts": [
     {"name": "Repair services", "url": "./#services"},
     {"name": "JCB and truck bookings", "url": "./#bookings"},
-    {"name": "Contact the workshop", "url": "./#contact"}
+    {"name": "Workshop location", "url": "./#contact"},
+    {"name": "Follow Hapa Motor Works", "url": "./#videos"}
   ]
 }

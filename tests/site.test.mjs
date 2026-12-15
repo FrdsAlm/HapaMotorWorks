@@ -27,8 +27,9 @@ async function open(t, width = 390, options = {}) {
     await page.close()
     assert.deepEqual(errors, [])
   })
-  // Exercise thumbnail failure without contacting a social account in the test suite.
+  // Keep the tests local. Verify the embedded map request separately from Google’s UI.
   await page.route('https://i.ytimg.com/**', route => route.abort())
+  await page.route('https://www.google.com/maps?*', route => route.fulfill({contentType:'text/html',body:'<!doctype html><title>Map</title>'}))
   await page.goto(base)
   await page.evaluate(() => document.fonts.ready)
   page.setDefaultTimeout(4500)
@@ -36,7 +37,7 @@ async function open(t, width = 390, options = {}) {
 }
 
 test('workshop information, directions, contact targets and quote context', async t => {
-  const page = await open(t)
+  const page = await open(t, 1280)
   const schema = JSON.parse(await page.locator('[type="application/ld+json"]').textContent())
   assert.equal(schema['@type'], 'AutoRepair')
   assert.equal(schema.address.addressLocality, 'Nagaon')
@@ -52,7 +53,7 @@ test('workshop information, directions, contact targets and quote context', asyn
   const chats = targets.filter(url=>url.startsWith('https://wa.me/'))
   assert.ok(chats.length >= 6 && chats.every(url=>new URL(url).pathname === '/917002889908'))
   const routes = targets.filter(url => url.startsWith('https://www.google.com/maps/dir/'))
-  assert.equal(routes.length,2)
+  assert.equal(routes.length,3)
   for (const url of routes) {
     const params = new URL(url).searchParams
     assert.equal(params.get('api'), '1')
@@ -69,6 +70,8 @@ test('workshop information, directions, contact targets and quote context', asyn
 
 test('team portraits match their roles, with founder first and manager second', async t => {
   const page = await open(t)
+  await page.locator('.workshop-links a[href="#team"]').click()
+  assert.ok(await page.locator('#team').isVisible())
   const roster = await page.locator('#team figure').evaluateAll(cards => cards.map(card => {
     const img = card.querySelector('img')
     return [card.querySelector('figcaption').textContent, img ? new URL(img.src).pathname : null]
@@ -86,8 +89,8 @@ test('team portraits match their roles, with founder first and manager second', 
   assert.equal(manager.width, manager.height)
 })
 
-test('mobile navigation, swipe controls, service details, dismissal and focus', async t => {
-  const page = await open(t)
+test('tablet navigation, gallery controls and swipe gestures', async t => {
+  const page = await open(t, 820)
   await page.locator('[data-step="1"]').click()
   assert.equal(await page.locator('.slide.current').getAttribute('src'),'machines/excavator.webp')
   await page.locator('[data-step="-1"]').click()
@@ -107,8 +110,12 @@ test('mobile navigation, swipe controls, service details, dismissal and focus', 
   assert.ok(await toggle.evaluate(el=>el === document.activeElement))
   await toggle.click()
   await page.locator('nav a[href="#services"]').click()
-  assert.ok(await page.locator('nav').isHidden())
+  assert.ok(await page.locator('#navigation').isHidden())
   assert.equal(new URL(page.url()).hash,'#services')
+})
+
+test('keyboard access to repair sheets, contextual messages and focus restoration', async t => {
+  const page = await open(t)
   const dialog = page.locator('#details')
   for (const id of ['jcb','truck','hydraulic','engine','all']) {
     const button = page.locator('[data-service="'+id+'"]')
@@ -121,9 +128,138 @@ test('mobile navigation, swipe controls, service details, dismissal and focus', 
     if (id === 'all') assert.equal(message,null)
     else assert.ok(message.toLowerCase().includes(id))
     await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !history.state?.sheet)
     assert.ok(await dialog.isHidden())
     assert.ok(await button.evaluate(el=>el === document.activeElement))
   }
+})
+
+test('five mobile actions in order, follow screen, social links, Back and scroll position', async t => {
+  const page = await open(t, 375, {viewport:{width:375, height:660}, isMobile:true, hasTouch:true})
+  const bar = page.locator('.app-bar')
+  const items = bar.locator('a')
+  assert.deepEqual(await items.allTextContents(), ['Home','Call','Follow','WhatsApp','Location'])
+  assert.deepEqual(await items.evaluateAll(links => links.map(a => a.getAttribute('href'))), [
+    '#home', 'tel:+917002889908', '#videos', 'https://wa.me/917002889908', '#contact'
+  ])
+  assert.ok(await page.locator('.hero').isHidden())
+  assert.ok(await page.locator('.menu-toggle').isHidden())
+  assert.ok(await page.locator('footer').isHidden())
+  const middle = await bar.locator('.follow span').boundingBox()
+  assert.ok(Math.abs(middle.x + middle.width / 2 - 375 / 2) < 1)
+  assert.ok(middle.y < (await bar.boundingBox()).y)
+  const top = await page.locator('#home').evaluate(el => {el.scrollTop = 150; return el.scrollTop})
+  assert.ok(top > 0)
+  await items.nth(2).tap()
+  assert.equal(await bar.locator('[aria-current]').textContent(), 'Follow')
+  assert.equal(await page.locator('.screen-title').textContent(), 'Follow us')
+  assert.ok(await page.locator('#home').isHidden())
+  assert.deepEqual(await page.locator('.profiles b').allTextContents(), ['Subscribe', 'Follow', 'Follow'])
+  assert.deepEqual(await page.locator('.profiles a, .reels a').evaluateAll(links => links.map(a => a.href)), [
+    'https://www.youtube.com/@hapamotorworks?sub_confirmation=1', 'https://www.instagram.com/hapamotorworks/',
+    'https://www.facebook.com/HapaMotorWorks/', 'https://www.instagram.com/hapamotorworks/reels/',
+    'https://www.facebook.com/HapaMotorWorks/reels/'
+  ])
+  assert.equal(await page.locator('.shorts a:visible').count(), 3)
+  await page.goBack()
+  assert.equal(await bar.locator('[aria-current]').textContent(), 'Home')
+  assert.equal(await page.locator('#home').evaluate(el => el.scrollTop), top)
+  await page.goForward()
+  await page.locator('.back-home').tap()
+  await page.waitForSelector('#home.current-screen')
+  await page.locator('.workshop-location').tap()
+  assert.ok(await page.locator('#contact address').isVisible())
+  assert.equal(await bar.locator('[aria-current]').textContent(), 'Location')
+  await items.first().tap()
+  assert.ok(await page.locator('.breakdown').isVisible())
+})
+
+test('Location loads the workshop map on demand, uses the driving destination and shares the profile', async t => {
+  const page = await open(t, 390, {isMobile:true,hasTouch:true})
+  const map = page.locator('.map-preview iframe')
+  assert.equal(await map.getAttribute('src'), null)
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'share', {value: async data => { window.sharedLocation = data }})
+  })
+  const request = page.waitForRequest(req => req.resourceType() === 'document' && req.url().startsWith('https://www.google.com/maps?'))
+  await page.locator('.app-bar a[href="#contact"]').tap()
+  const url = new URL((await request).url())
+  assert.equal(url.searchParams.get('output'), 'embed')
+  assert.equal(url.searchParams.get('q'), '26.3410246,92.6678626')
+  assert.equal(await page.locator('.screen-title').textContent(), 'Location')
+  assert.equal(await page.locator('.app-bar [aria-current]').textContent(), 'Location')
+  assert.ok(await map.isVisible())
+  assert.ok(await page.locator('.map-offline').isHidden())
+  assert.ok(await page.locator('#contact a[href="mailto:contact@hapamotorworks.com"]').isVisible())
+  const directions = page.locator('#contact .directions')
+  assert.ok(await directions.isVisible())
+  const destination = new URL(await directions.getAttribute('href')).searchParams
+  assert.equal(destination.get('destination'), url.searchParams.get('q'))
+  assert.equal(destination.get('travelmode'), 'driving')
+  await page.locator('.share-location').tap()
+  assert.equal(await page.evaluate(() => window.sharedLocation.url), 'https://share.google/mLFKO3K1sOfokL2ZR')
+  await page.goBack()
+  await page.waitForSelector('#home.current-screen')
+  assert.ok(await map.isHidden())
+})
+
+test('a blocked map retains directions and supports retry without leaving Location', async t => {
+  const page = await open(t, 320)
+  await page.route('https://www.google.com/maps?*', route => route.abort(), {times:1})
+  await page.locator('.app-bar a[href="#contact"]').click()
+  const retry = page.getByRole('button', {name:'Retry map'})
+  await retry.waitFor()
+  assert.ok(await page.locator('#contact .directions').isVisible())
+  assert.ok(await page.locator('#contact address').isVisible())
+  await retry.click()
+  await page.waitForSelector('.map-preview iframe:visible')
+  assert.ok(await retry.isHidden())
+})
+
+test('breakdown and hire enquiries, system Back, Forward and drag-to-dismiss', async t => {
+  const page = await open(t)
+  for (const [id, word] of [['breakdown','breakdown'],['digging','digging'],['transport','goods']]) {
+    await page.locator('[data-enquiry-id="' + id + '"]').click()
+    const dialog = page.locator('#enquiry')
+    assert.ok(await dialog.locator('#enquiry-' + id).isVisible())
+    assert.equal(await dialog.locator('article:visible').count(), 1)
+    const wa = new URL(await dialog.locator('.whatsapp').getAttribute('href'))
+    assert.ok(wa.searchParams.get('text').includes(word))
+    assert.equal(await dialog.locator('[href^="tel:"]').getAttribute('href'),'tel:+917002889908')
+    await page.goBack()
+    assert.ok(await dialog.isHidden())
+  }
+  await page.goForward()
+  const handle = await page.locator('#enquiry .sheet-title').boundingBox()
+  await page.mouse.move(120,handle.y + 12)
+  await page.mouse.down()
+  await page.mouse.move(120,handle.y + 130, {steps:5})
+  await page.mouse.up()
+  await page.waitForFunction(() => !history.state?.sheet)
+  assert.ok(await page.locator('#enquiry').isHidden())
+  await page.locator('[data-service="engine"]').click()
+  await page.goBack()
+  assert.ok(await page.locator('#details').isHidden())
+})
+
+test('standalone mode, deep links and return to desktop navigation', async t => {
+  const page = await open(t, 390)
+  await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', {value:true}))
+  await page.goto(base + '/#videos')
+  await page.reload()
+  assert.ok(await page.locator('#videos').isVisible())
+  await page.locator('.back-home').click()
+  assert.ok(await page.locator('header .install').isHidden())
+  for (const id of ['bookings','services','contact']) {
+    await page.goto(base + '/#' + id)
+    await page.waitForSelector('#' + id + ':visible')
+    const box = await page.locator('#' + id).boundingBox()
+    assert.ok(box.y >= 0 && box.y < 760)
+  }
+  await page.setViewportSize({width:1280,height:800})
+  await page.waitForSelector('.hero:visible')
+  assert.ok(await page.locator('#navigation').isVisible())
+  assert.ok(await page.locator('.app-bar').isHidden())
 })
 
 test('no horizontal overflow, clipped controls or overlapping video tiles', async t => {
@@ -133,7 +269,7 @@ test('no horizontal overflow, clipped controls or overlapping video tiles', asyn
     const issues = await page.evaluate(() => {
       const errors = []
       if (document.documentElement.scrollWidth > window.innerWidth) errors.push('document')
-      for (const el of document.querySelectorAll('button, .caption, .service-card, .topbar, .actions, .networks, .reach, .dock, .shorts, h1, h2, figcaption')) {
+      for (const el of document.querySelectorAll('button, .caption, .service-card, .topbar, .actions, .networks, .reach, .app-bar a, .current-screen, .shorts, h1, h2, figcaption')) {
         if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) errors.push(el.className || el.tagName)
       }
       const frames = [...document.querySelectorAll('.shorts a')].map(el => el.getBoundingClientRect())
@@ -141,7 +277,7 @@ test('no horizontal overflow, clipped controls or overlapping video tiles', asyn
       return errors
     })
     assert.deepEqual(issues, [], 'Layout at ' + width + 'px ' + issues)
-    assert.equal(await page.locator('.dock').isVisible(),width <= 720)
+    assert.equal(await page.locator('.app-bar').isVisible(),width <= 720)
     assert.equal(await page.locator('.phone-link').isVisible(),width > 720)
   }
 })
@@ -150,7 +286,12 @@ test('accessible controls and contrast on desktop and mobile', async t => {
   for (const width of [320,1440]) {
     const page = await open(t, width)
     await page.addScriptTag({path:'node_modules/axe-core/axe.min.js'})
-    for (const view of ['page','dialog']) {
+    for (const view of (width < 720 ? ['page','videos','contact','team','dialog'] : ['page','dialog'])) {
+      if (['videos','contact','team'].includes(view)) {
+        await page.goto(base + '/#' + view)
+        await page.waitForSelector('#' + view + '.current-screen')
+      }
+      if (view === 'dialog' && width < 720) await page.locator('.app-bar a[href="#home"]').click()
       if (view === 'dialog') await page.locator('[data-service="all"]').click()
       const errors = await page.evaluate(async () => {
         const result = await window.axe.run({runOnly:{type:'tag', values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})
@@ -186,7 +327,23 @@ test('app icons, manifest, worker and full offline navigation', {timeout:25000},
   }
   await page.context().setOffline(true)
   await page.reload()
-  assert.ok(await page.locator('.dock .primary').isVisible())
+  assert.ok(await page.locator('.app-bar a[href^="tel:"]').isVisible())
+  await page.locator('.workshop-location').click()
+  assert.ok(await page.locator('#contact .reach').isVisible())
+  assert.ok(await page.locator('#contact .directions').isVisible())
+  assert.ok(await page.locator('.map-preview iframe').isHidden())
+  assert.match(await page.locator('.map-offline').innerText(), /26\.3410246° N · 92\.6678626° E/)
+  await page.route('https://www.google.com/maps?*', route => route.fulfill({contentType:'text/html',body:'<!doctype html><title>Map</title>'}))
+  await page.context().setOffline(false)
+  // Chromium may report online on a cached reload. Ensure a real offline →
+  // online transition even if its initial connectivity state was stale.
+  await page.context().setOffline(true)
+  await page.waitForFunction(() => !navigator.onLine)
+  await page.context().setOffline(false)
+  await page.waitForSelector('.map-preview iframe:visible')
+  await page.context().setOffline(true)
+  await page.waitForSelector('.map-offline:visible')
+  await page.locator('.app-bar a[href="#home"]').click()
   await page.locator('[data-service="truck"]').click()
   assert.ok(await page.locator('#details-truck').isVisible())
   await page.keyboard.press('Escape')
@@ -202,8 +359,8 @@ test('app icons, manifest, worker and full offline navigation', {timeout:25000},
 test('section links, persistent actions and motion preference', async t => {
   const page = await open(t,1440)
   for (const hash of ['services','bookings','videos','team','contact','home']) {
-    await page.locator('nav a[href="#'+hash+'"]').click()
-    await page.waitForSelector('nav a[aria-current][href="#'+hash+'"]')
+    await page.locator('#navigation a[href="#'+hash+'"]').click()
+    await page.waitForSelector('#navigation a[aria-current][href="#'+hash+'"]')
     const rect = await page.locator('#'+hash).boundingBox()
     assert.ok(rect.y >= 80 && rect.y <= 500,hash+' should be in view')
     assert.ok(await page.locator('.top-chat').isVisible())
@@ -220,13 +377,10 @@ test('section links, persistent actions and motion preference', async t => {
 test('header install action, manual fallback, native prompt and installed state', async t => {
   const page = await open(t,320)
   const install = page.locator('header .install')
-  const menu = page.locator('.menu-toggle')
   const rect = await install.boundingBox()
-  const hamburger = await menu.boundingBox()
-  assert.ok(rect.height >= 44 && rect.x + rect.width < hamburger.x)
-  await menu.click()
+  const location = await page.locator('.workshop-location').boundingBox()
+  assert.ok(rect.height >= 44 && rect.x >= location.x + location.width && rect.x + rect.width <= 320)
   await install.click()
-  assert.equal(await menu.getAttribute('aria-expanded'), 'false')
   assert.ok(await page.locator('#install-browser').isVisible())
   await page.keyboard.press('Escape')
   await page.evaluate(() => {
@@ -247,10 +401,10 @@ test('iPhone home screen instructions and landscape controls', async t => {
   assert.ok(await page.locator('#install-apple').isVisible())
   await page.locator('#install-help button').tap()
   await page.setViewportSize({width:844,height:390})
-  await page.locator('.menu-toggle').tap()
-  await page.locator('nav a[href="#bookings"]').tap()
-  const call = await page.locator('.phone-link').boundingBox()
-  assert.ok(call.y >= 0 && call.y < 100)
+  await page.locator('.app-bar .follow').tap()
+  assert.ok(await page.locator('.profiles').isVisible())
+  const call = await page.locator('.app-bar a[href^="tel:"]').boundingBox()
+  assert.ok(call.y > 290 && call.y + call.height <= 390)
 })
 
 test('keyboard focus is visible throughout the desktop page', async t => {

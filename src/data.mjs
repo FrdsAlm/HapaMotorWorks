@@ -54,13 +54,15 @@ export const services = [
 
 export const bookings = [
   {
-    title: 'JCB for digging work', photo: 'hero-sm',
+    id: 'digging', title: 'JCB for digging work', photo: 'hero-sm',
+    label: 'JCB hire', summary: 'Digging & earthmoving',
     description: 'Book a JCB for digging, trenching or moving earth at your site.',
     note: 'Subject to availability — call to check schedule',
     action: 'Call to check', enquiry: 'I want to book a JCB for digging work. Can you confirm the schedule and rate?'
   },
   {
-    title: 'Goods carrier truck', photo: 'goods',
+    id: 'transport', title: 'Goods carrier truck', photo: 'goods',
+    label: 'Truck hire', summary: 'Goods transport',
     description: 'Call with your load details, pickup point and destination for a transport quote.',
     note: 'Call for availability and rates',
     action: 'Call to book', enquiry: 'I want to book a goods truck. Can you confirm availability and rates?'

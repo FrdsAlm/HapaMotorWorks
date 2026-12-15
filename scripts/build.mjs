@@ -12,6 +12,7 @@ const sources = {
   'brand/hmw-horizontal.svg': 'hmw-horizontal.svg',
   'src/manifest.json': 'manifest.json',
   'src/site.css': 'site.css',
+  'src/mobile.css': 'mobile.css',
   'src/app.js': 'app.js',
   'node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2': 'anton.woff2',
   'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2': 'inter.woff2',
@@ -27,7 +28,7 @@ await cp('assets', 'dist', {recursive:true})
 const images = (await readdir('assets',{recursive:true})).filter(name => name.endsWith('.webp')).sort()
 // Existing tabs can still be controlled by the previous cache-first worker.
 const assets = {}
-for (const name of ['app.js','site.css', ...images.filter(name => name.startsWith('team/'))]) {
+for (const name of ['app.js','site.css','mobile.css', ...images.filter(name => name.startsWith('team/'))]) {
   const digest = createHash('sha256').update(await readFile('dist/' + name)).digest('hex').slice(0,12)
   assets[name] = name + '?v=' + digest
 }
