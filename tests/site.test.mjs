@@ -42,7 +42,7 @@ test('workshop information, directions, contact targets and quote context', asyn
   assert.equal(schema.address.addressLocality, 'Nagaon')
   assert.equal(await page.locator('h1').count(), 1)
   const targets = await page.locator('a').evaluateAll(links => links.map(a => a.href))
-  assert.ok(targets.includes('mailto:contact@hapamotors.com'))
+  assert.ok(targets.includes('mailto:contact@hapamotorworks.com'))
   assert.ok(targets.includes('https://share.google/mLFKO3K1sOfokL2ZR'))
   assert.ok(targets.includes('https://www.facebook.com/HapaMotorWorks/'))
   assert.ok(targets.includes('https://www.instagram.com/hapamotorworks/'))

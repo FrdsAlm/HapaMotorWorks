@@ -1,7 +1,7 @@
 export const workshop = {
   name: 'Hapa Motor Works',
   phone: '+91 70028 89908',
-  email: 'contact@hapamotors.com',
+  email: 'contact@hapamotorworks.com',
   street: 'Khutikatia, near Prakash Body Construction Company',
   town: 'Nagaon',
   state: 'Assam',
