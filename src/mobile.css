@@ -235,7 +235,7 @@ h3 { font-size: 1.05rem }
 }
 .app-bar .icon { height: 1.46rem; width: 1.46rem; stroke-width: 1.85 }
 .app-bar .i-whatsapp { width: 1.58rem; height: 1.58rem }
-.app-bar .i-phone { fill: none }
+.app-bar .i-phone, .app-bar .i-navigation { fill: none }
 .app-bar .follow span {
   position: absolute;
   bottom: 1.96rem;
@@ -251,7 +251,7 @@ h3 { font-size: 1.05rem }
 .app-bar .i-play { width: 1.6rem; height: 1.6rem }
 .app-bar a[aria-current] { color: var(--accent); font-weight: 715 }
 .app-bar a[aria-current]::after { content: none }
-.app-bar a[aria-current] :is(.i-house, .i-map-pin) { fill: #ffbf0033; stroke-width: 2.3 }
+.app-bar a[aria-current] :is(.i-house, .i-navigation) { fill: #ffbf0033; stroke-width: 2.3 }
 .app-bar a:focus-visible, .service-card:focus-visible { outline: 3px solid white; outline-offset: -3px }
 .skip:focus { color: var(--ink) }
 

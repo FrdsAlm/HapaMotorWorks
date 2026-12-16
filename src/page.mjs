@@ -80,9 +80,9 @@ function appBar() {
   return `<nav class="app-only app-bar" aria-label="Quick actions">
     <a href="#home">${icon('house')}Home</a>
     <a href="${tel}">${icon('phone')}Call</a>
-    <a href="#videos" class="follow"><span>${icon('play')}</span>Follow</a>
+    <a href="#videos" class="follow" aria-label="Follow us on social media"><span>${icon('play')}</span>Follow us</a>
     <a href="${wa}" ${external}>${icon('whatsapp')}WhatsApp</a>
-    <a href="#contact">${icon('map-pin')}Location</a>
+    <a href="#contact">${icon('navigation')}Navigate</a>
   </nav>`
 }
 
@@ -238,9 +238,9 @@ function enquiryDetails() {
 
 function profiles() {
   const accounts = [
-    ['youtube', 'YouTube', shop.youtube + '?sub_confirmation=1', '@hapamotorworks', 'Subscribe'],
+    ['facebook', 'Facebook', shop.facebook, 'HapaMotorWorks', 'Follow'],
     ['instagram', 'Instagram', shop.instagram, '@hapamotorworks', 'Follow'],
-    ['facebook', 'Facebook', shop.facebook, 'HapaMotorWorks', 'Follow']
+    ['youtube', 'YouTube', shop.youtube + '?sub_confirmation=1', '@hapamotorworks', 'Subscribe']
   ]
   return `<div class="app-only profiles">
     ${accounts.map(([key, name, url, handle, action]) => `<a href="${url}" ${external}>
@@ -268,8 +268,8 @@ function videos() {
     </div>
     <div class="app-only reels">
       <h2>More videos</h2>
-      <a href="${shop.instagram}reels/" ${external}>${icon('instagram')}Instagram Reels ${arrows}</a>
       <a href="${shop.facebook}reels/" ${external}>${icon('facebook')}Facebook Reels ${arrows}</a>
+      <a href="${shop.instagram}reels/" ${external}>${icon('instagram')}Instagram Reels ${arrows}</a>
     </div>
   </section>`
 }

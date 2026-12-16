@@ -138,7 +138,9 @@ test('five mobile actions in order, follow screen, social links, Back and scroll
   const page = await open(t, 375, {viewport:{width:375, height:660}, isMobile:true, hasTouch:true})
   const bar = page.locator('.app-bar')
   const items = bar.locator('a')
-  assert.deepEqual(await items.allTextContents(), ['Home','Call','Follow','WhatsApp','Location'])
+  assert.deepEqual(await items.allTextContents(), ['Home','Call','Follow us','WhatsApp','Navigate'])
+  assert.ok(await bar.getByRole('link', {name:'Follow us on social media'}).isVisible())
+  assert.ok(await bar.getByRole('link', {name:'Navigate'}).locator('.i-navigation').isVisible())
   assert.deepEqual(await items.evaluateAll(links => links.map(a => a.getAttribute('href'))), [
     '#home', 'tel:+917002889908', '#videos', 'https://wa.me/917002889908', '#contact'
   ])
@@ -151,14 +153,15 @@ test('five mobile actions in order, follow screen, social links, Back and scroll
   const top = await page.locator('#home').evaluate(el => {el.scrollTop = 150; return el.scrollTop})
   assert.ok(top > 0)
   await items.nth(2).tap()
-  assert.equal(await bar.locator('[aria-current]').textContent(), 'Follow')
+  assert.equal(await bar.locator('[aria-current]').textContent(), 'Follow us')
   assert.equal(await page.locator('.screen-title').textContent(), 'Follow us')
   assert.ok(await page.locator('#home').isHidden())
-  assert.deepEqual(await page.locator('.profiles b').allTextContents(), ['Subscribe', 'Follow', 'Follow'])
+  assert.deepEqual(await page.locator('.profiles strong').allTextContents(), ['Facebook', 'Instagram', 'YouTube'])
+  assert.deepEqual(await page.locator('.profiles b').allTextContents(), ['Follow', 'Follow', 'Subscribe'])
   assert.deepEqual(await page.locator('.profiles a, .reels a').evaluateAll(links => links.map(a => a.href)), [
-    'https://www.youtube.com/@hapamotorworks?sub_confirmation=1', 'https://www.instagram.com/hapamotorworks/',
-    'https://www.facebook.com/HapaMotorWorks/', 'https://www.instagram.com/hapamotorworks/reels/',
-    'https://www.facebook.com/HapaMotorWorks/reels/'
+    'https://www.facebook.com/HapaMotorWorks/', 'https://www.instagram.com/hapamotorworks/',
+    'https://www.youtube.com/@hapamotorworks?sub_confirmation=1',
+    'https://www.facebook.com/HapaMotorWorks/reels/', 'https://www.instagram.com/hapamotorworks/reels/'
   ])
   assert.equal(await page.locator('.shorts a:visible').count(), 3)
   await page.goBack()
@@ -169,12 +172,12 @@ test('five mobile actions in order, follow screen, social links, Back and scroll
   await page.waitForSelector('#home.current-screen')
   await page.locator('.workshop-location').tap()
   assert.ok(await page.locator('#contact address').isVisible())
-  assert.equal(await bar.locator('[aria-current]').textContent(), 'Location')
+  assert.equal(await bar.locator('[aria-current]').textContent(), 'Navigate')
   await items.first().tap()
   assert.ok(await page.locator('.breakdown').isVisible())
 })
 
-test('Location loads the workshop map on demand, uses the driving destination and shares the profile', async t => {
+test('Navigate loads the workshop map on demand, uses the driving destination and shares the profile', async t => {
   const page = await open(t, 390, {isMobile:true,hasTouch:true})
   const map = page.locator('.map-preview iframe')
   assert.equal(await map.getAttribute('src'), null)
@@ -186,8 +189,8 @@ test('Location loads the workshop map on demand, uses the driving destination an
   const url = new URL((await request).url())
   assert.equal(url.searchParams.get('output'), 'embed')
   assert.equal(url.searchParams.get('q'), '26.3410246,92.6678626')
-  assert.equal(await page.locator('.screen-title').textContent(), 'Location')
-  assert.equal(await page.locator('.app-bar [aria-current]').textContent(), 'Location')
+  assert.equal(await page.locator('.screen-title').textContent(), 'Navigate')
+  assert.equal(await page.locator('.app-bar [aria-current]').textContent(), 'Navigate')
   assert.ok(await map.isVisible())
   assert.ok(await page.locator('.map-offline').isHidden())
   assert.ok(await page.locator('#contact a[href="mailto:contact@hapamotorworks.com"]').isVisible())
@@ -203,7 +206,7 @@ test('Location loads the workshop map on demand, uses the driving destination an
   assert.ok(await map.isHidden())
 })
 
-test('a blocked map retains directions and supports retry without leaving Location', async t => {
+test('a blocked map retains directions and supports retry without leaving Navigate', async t => {
   const page = await open(t, 320)
   await page.route('https://www.google.com/maps?*', route => route.abort(), {times:1})
   await page.locator('.app-bar a[href="#contact"]').click()

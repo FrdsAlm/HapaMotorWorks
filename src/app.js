@@ -79,13 +79,13 @@ hero.addEventListener('touchend', event => {
 
 // Use the existing section URLs for standalone shortcuts and desktop links.
 const screens = [...document.querySelectorAll('main > *')]
-const titles = {home: 'Hapa Motor Works', videos: 'Follow us', team: 'Our team', contact: 'Location'}
+const titles = {home: 'Hapa Motor Works', videos: 'Follow us', team: 'Our team', contact: 'Navigate'}
 const screenTitle = document.querySelector('.screen-title')
 const tabLinks = document.querySelectorAll('.app-bar a[href^="#"]')
 const positions = new Map()
 let currentScreen
 
-// Load the third-party map only when the visitor opens Location.
+// Load the third-party map only when the visitor opens Navigate.
 const mapFrame = document.querySelector('.map-preview iframe')
 const mapFallback = document.querySelector('.map-offline')
 const mapMessage = mapFallback.querySelector('strong')
