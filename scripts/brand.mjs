@@ -5,8 +5,8 @@ import sharp from 'sharp'
 const badge = await readFile('brand/hmw.svg', 'utf8')
 const digger = badge.slice(badge.indexOf('    <!-- Dipper'), badge.indexOf('    <!-- HAPA'))
 const letters = badge.slice(badge.indexOf('    <!-- HAPA'), badge.indexOf('</svg>'))
-  .replace(/(id="hapa"[^>]*transform=")[^"]+/, '$1matrix(1.14 0 -.22 1.27 1240 112)')
-  .replace(/(id="motor-works"[^>]*transform=")[^"]+/, '$1matrix(1.29 0 -.23 1.77 1180 456)')
+  .replace(/(id="hapa"[^>]*transform=")[^"]+/, '$1matrix(1.17 0 -.25 1.74 1210 24)')
+  .replace(/(id="motor-works"[^>]*transform=")[^"]+/, '$1matrix(1.35 0 -.29 2.51 1148 470)')
 
 const horizontal = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2440 724" role="img" aria-labelledby="name">
   <title id="name">Hapa Motor Works</title>

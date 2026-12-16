@@ -84,10 +84,6 @@ h3 { font-size: clamp(1.25rem, 1.7vw, 1.5rem); letter-spacing: -.025em; line-hei
 .logo img { width: 8.6rem; height: auto }
 .topbar .phone-link, .topbar .top-chat { display: none }
 .header-actions { gap: .625rem }
-.header-actions .install {
-  display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem;
-  border-radius: .75rem; padding: .55rem .9rem; font-size: .92rem; font-weight: 720;
-}
 .install .icon { width: 1.125rem; height: 1.125rem; stroke-width: 2.4 }
 .menu-toggle, .sheet-title button, .gallery > button {
   width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center;
@@ -109,14 +105,14 @@ nav a[aria-current]::after { content: ''; height: 3px; width: 1.5rem; border-rad
 /* The photo and headline share one surface, with different crops on narrow screens. */
 .hero { position: relative; color: white; background: #0a0d10; isolation: isolate; overflow: hidden }
 .panorama, .panorama::after, .slide { position: absolute; inset: 0 }
-.panorama { z-index: -1; height: 73vw; touch-action: pan-y }
+.panorama { z-index: -1; touch-action: pan-y }
 .slide { width: 100%; height: 100%; object-position: 96% center; opacity: 0 }
 .slide.current { opacity: 1 }
 .panorama::after {
   content: '';
   background: linear-gradient(0deg, #0a0d10, #0a0d1099 17%, transparent 44%), linear-gradient(90deg,#080c102e, transparent 70%);
 }
-.hero-content { padding-block: 59vw 2rem; position: relative }
+.hero-content { position: relative }
 .location {
   display: inline-flex; align-items: center; gap: .45rem; position: relative;
   text-transform: uppercase; font-weight: 730; letter-spacing: .095em; font-size: .77rem;
@@ -127,10 +123,6 @@ nav a[aria-current]::after { content: ''; height: 3px; width: 1.5rem; border-rad
 h1 { font-size: clamp(2.6rem, 13.8vw, 4.6rem); line-height: 1.09; margin-block: .8rem 1rem }
 h1 span { display: block; color: var(--accent) }
 .intro p { line-height: 1.5; font-size: 1rem; max-width: 32rem; color: #edeef0 }
-.modes { display: flex; gap: .75rem; margin-block: 1.25rem 1.6rem }
-.modes li { display: flex; align-items: center; gap: .6rem; font-size: .875rem; font-weight: 580; line-height: 1.45 }
-.modes li + li { border-inline-start: 1px solid #ffffff52; padding-inline-start: .75rem }
-.modes .icon { color: var(--accent); width: 1.45rem; height: 1.45rem }
 .intro .primary, .intro .whatsapp { display: none }
 .intro .directions { width: 100% }
 .gallery { position: absolute; inset-inline-start: 0; top: 3.5vw; display: flex; align-items: center; gap: .625rem }
@@ -140,6 +132,83 @@ h1 span { display: block; color: var(--accent) }
 .indicators button { width: 1.95rem; height: 2.75rem; display: grid; place-items: center }
 .indicators button::before { content: ''; width: 72%; height: 4px; border-radius: 5px; background: #ffffffa1 }
 .indicators button[aria-pressed="true"]::before { background: var(--accent); height: 6px }
+
+/* The photo stays usable while the renderer loads, or without WebGL. */
+.machine {
+  position: absolute; inset: 1.5rem -3.5% 1rem 45%; isolation: isolate; visibility: hidden;
+}
+.hero.interactive:not(.photo) .machine { visibility: visible }
+.hero.interactive:not(.photo) .panorama { background: url(machines/quarry.webp) 72% center / cover no-repeat }
+.hero.interactive .slide:first-child { visibility: hidden }
+/* Darken the perimeter before fading it into the surrounding quarry. */
+.machine .stage {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  transform: none;
+}
+.stage canvas { display: block; width: 100%; height: 100% }
+.stage::before, .stage::after { content: ''; position: absolute; inset: 0; pointer-events: none }
+.stage::before {
+  background: radial-gradient(ellipse 55% 23% at 48% 79%, #080604bd, transparent);
+  z-index: -1;
+}
+.stage::after {
+  background: radial-gradient(ellipse 70% 74% at 50% 46%, transparent 46%, #08090961 73%, #080909d9);
+}
+.machine:has(.stage:focus-visible) { outline: 3px solid white; outline-offset: 2px }
+.machine button.stage:active { transform: none }
+.stage {
+  mask-image: radial-gradient(ellipse 65% 68% at center, black 60%, #000e 72%, #0005 87%, transparent 99%),
+    linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),
+    linear-gradient(0deg,transparent,#000 10%,#000 90%,transparent);
+  mask-composite: intersect;
+}
+.playback {
+  position: absolute; top: 0; left: 0; width: 2.75rem; height: 2.75rem;
+  display: grid; place-items: center; border-radius: 50%; opacity: 0;
+}
+.playback > span {
+  display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+  background: #0b1016ad; border: 1px solid #ffffff57; color: #fff;
+}
+.playback .icon { width: 1rem; height: 1rem }
+.i-pause { fill: currentColor }
+.playback:focus-visible, .playback:has([data-action=play]:not([hidden])) { opacity: 1 }
+@media (hover:hover) { .machine:hover .playback { opacity: 1 } }
+.call-bubble {
+  position: absolute; pointer-events: none; top: 23%; left: 5%; display: grid; justify-items: start;
+  color: var(--ink); background: #fff; padding: .8em 1.02em; border-radius: 1.05em;
+  font-size: clamp(.9rem, 1.48vw, 1.4rem); line-height: 1.42; box-shadow: 0 6px 24px #0004;
+}
+.call-bubble::after {
+  content: ''; position: absolute; right: -.76em; top: 37%; border-block: .54em solid transparent;
+  border-left: .86em solid white;
+}
+.call-bubble span { display: flex; align-items: center; gap: .45em; color: #096832; font-weight: 670; font-size: .85em }
+.call-bubble .icon { width: 1.23em; height: 1.23em; stroke-width: 2.6 }
+.call-bubble strong { font-weight: 820; margin-top: .14em }
+.call-bubble bdi { font-size: .98em; font-family: Inter, sans-serif; font-weight: 660 }
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes speak { from { opacity: 0; transform: scale(.9) translateX(5%) } }
+  .call-bubble { animation: speak .23s ease-out; transform-origin: 100% 36% }
+}
+.language {
+  display: inline-flex; justify-content: center; align-items: center; gap: .5rem;
+  min-height: 2.75rem; padding-inline: 1rem; border-radius: 2rem; font-weight: 650; font-size: .88rem;
+}
+.language .icon { width: 1.25rem; height: 1.25rem }
+.language { background: #ffffff0c; border: 1px solid #ffffff40; padding-inline: .8rem }
+.language .icon { color: var(--accent) }
+.language [lang=as] { font: 650 1rem/1.5 Assamese, sans-serif }
+@media (hover:hover) {
+  .language:hover { background: #ffffff20 }
+}
+.header-actions .install {
+  display: flex; align-items: center; width: 2.75rem; min-height: 2.75rem; justify-content: center; padding: 0; font-size: 0;
+  gap: 0; background: #ffffff13; color: var(--accent); border-radius: 50%;
+}
+.header-actions .install:hover { background: #ffffff25 }
+.header-actions .install .icon { width: 1.25rem; height: 1.25rem }
 
 /* Repair directory */
 #services { padding-top: clamp(2rem, 3.1vw, 3.25rem) }
@@ -165,13 +234,9 @@ h1 span { display: block; color: var(--accent) }
 .service-card[data-service="truck"] img { object-position: 90% center }
 .service-card span { font-size: clamp(1.2rem, 1.8vw, 1.675rem); line-height: 1.24 }
 .service-card .icon { width: 1.2rem; height: 1.2rem; color: var(--accent); stroke-width: 2.45; align-self: end; margin-bottom: .12rem }
-.exclusions, .rescue, .booking-content strong, .parking { display: flex; align-items: center; gap: .675rem }
+.exclusions, .booking-content strong, .parking { display: flex; align-items: center; gap: .675rem }
 .exclusions { margin-block: 1.4rem 2rem; color: var(--muted); font-size: .92rem; align-items: flex-start }
 .exclusions .icon { width: 1.15rem }
-.rescue { background: var(--ink); color: white; padding: 1.5rem; border-radius: var(--radius); gap: 1rem; flex-wrap: wrap }
-.rescue > .icon { color: var(--accent); width: 2rem; height: 2rem }
-.rescue p { color: var(--soft); margin-top: .35rem; line-height: 1.55 }
-.rescue .actions { flex: 0 0 auto }
 
 /* Bookings, videos and team */
 .bookings, .team { background: #e9ebee }
@@ -247,10 +312,8 @@ dialog::backdrop { background: #070b10ba }
   .section-top h2 { font-size: 1.65rem; gap: .6rem }
   .text-button { font-size: .82rem; gap: .35rem }
   .text-button .icon { width: 1rem }
-  .booking-content .actions, .rescue .actions { width: 100% }
-  .booking-content .button, .rescue .button { padding-inline: .6rem; flex: 1 1 auto; font-size: .9rem }
-  .rescue { padding: 1.25rem }
-  .rescue > .icon { display: none }
+  .booking-content .actions { width: 100% }
+  .booking-content .button { padding-inline: .6rem; flex: 1 1 auto; font-size: .9rem }
   .caption { font-size: .82rem; padding: .65rem .5rem; line-height: 1.35; overflow-wrap: anywhere }
   .shorts a { border-radius: .8rem }
   .shorts a::before { background: linear-gradient(0deg,#080b0f, #080b0fba 24%, transparent 63%) }
@@ -263,12 +326,8 @@ dialog::backdrop { background: #070b10ba }
 @media (max-width: 23rem) {
   .topbar { gap: .5rem }
   .topbar .logo img { width: 7.25rem }
-  .header-actions .install { padding-inline: .65rem }
+
   .quote .button { font-size: .92rem }
-  .modes li { font-size: .8rem; gap: .4rem }
-  .modes .icon { width: 1.125rem }
-  .modes { gap: .55rem }
-  .modes li + li { padding-inline-start: .55rem }
   .service-card { flex-direction: column-reverse; align-items: flex-start }
   .service-card .icon { width: 1.35rem; margin: 0; filter: drop-shadow(0 1px 2px #000) }
   .booking-content .button { flex-basis: 100% }
@@ -280,32 +339,27 @@ dialog::backdrop { background: #070b10ba }
   .gallery { inset-inline: auto 0; top: auto; bottom: 2rem }
   .indicators { display: flex }
   .intro .directions { width: auto }
-  .modes { gap: 1rem }
-  .modes li + li { padding-inline-start: 1rem }
   .service-card { min-height: 13rem }
   .people { grid-template-columns: repeat(3, minmax(0,1fr)) }
   .shorts a { aspect-ratio: 3/4 }
-  .rescue div:first-of-type { flex: 1 1 18rem }
 }
 @media (min-width: 45.01rem) {
   :root { --header: 5rem; --dock-height: 0px }
-  .panorama { height: auto }
+
   .slide { object-position: 73% center }
   .panorama::after {
     background: linear-gradient(90deg, #080b0ff7, #080b0fd1 26%, #080b0f66 54%, transparent 76%),
                 linear-gradient(0deg, #06080bb8, transparent 22%);
   }
-  .hero-content { padding-block: 4rem; min-height: clamp(32rem, 43vw, 42rem); display: flex; align-items: center }
-  .intro { width: 62% }
+  .hero-content { padding-block: 4rem; min-height: max(52svh,clamp(32rem, 43vw, 42rem)); display: flex; align-items: center }
+  .intro { width: 45%; position: relative; z-index: 1 }
   h1 { font-size: clamp(3.5rem, 6.15vw, 5.95rem); margin-block: 1.1rem 1.3rem; line-height: 1.075 }
   .location { font-size: .85rem; letter-spacing: .115em }
-  .intro p { font-size: clamp(1.03rem, 1.39vw, 1.25rem); max-width: 27em; line-height: 1.55 }
+  .intro p { font-size: clamp(1.03rem, 1.39vw, 1.25rem); max-width: 25em; line-height: 1.55 }
   .intro .primary, .intro .whatsapp { display: inline-flex }
-  .intro .actions { width: max-content; max-width: 88vw; gap: .75rem }
+  .intro .actions { margin-top: 2rem; width: max-content; gap: .75rem }
   .intro .button { min-height: 3.5rem; font-size: 1.02rem; padding-inline: 1.3rem }
-  .modes { margin-block: 1.65rem 2rem }
-  .modes li { font-size: clamp(.875rem, 1.13vw, 1rem) }
-  .gallery { bottom: 1.75rem }
+  .gallery { inset: 1.5rem 0 auto auto }
   .booking-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
   .booking-content .button { padding-inline: .85rem }
   .people { grid-template-columns: repeat(5, minmax(0,1fr)) }
@@ -320,13 +374,11 @@ dialog::backdrop { background: #070b10ba }
 }
 @media (min-width: 45.01rem) and (max-width: 62rem) {
   .slide { object-position: 59% center }
-  .intro p { max-width: 24rem }
-  .gallery { top: 1.5rem; bottom: auto }
+  .intro p { max-width: 21rem }
+
   .indicators { display: none }
   .panorama::after { background: linear-gradient(90deg,#080b0ff7, #080b0fcc 32%, transparent 85%), linear-gradient(0deg,#06080bb8,transparent 35%) }
   .booking-content .button { flex: 1 1 100% }
-  .modes { width: 115% }
-  .modes li { font-size: .85rem }
   .people { gap: .7rem }
 }
 @media (min-width: 62.01rem) {
@@ -336,19 +388,15 @@ dialog::backdrop { background: #070b10ba }
   .service-card .icon { width: 1.45rem; height: 1.45rem }
   .videos { grid-template-columns: .87fr 1.4fr; gap: 4vw }
   .shorts a { aspect-ratio: 3/4.4 }
-  .rescue { padding: 1.7rem 2rem; gap: 1.4rem }
-  .rescue > .icon { width: 2.55rem; height: 2.55rem }
-  .menu-toggle, .header-actions .install { display: none }
+  .menu-toggle { display: none }
   nav, nav.open {
     position: static; display: flex; gap: clamp(1rem, 2vw, 2.25rem);
     max-height: none; overflow: visible; box-shadow: none; padding: 0;
   }
   nav a { font-size: clamp(.875rem, 1.11vw, 1rem); border: none; min-height: 3rem; font-weight: 570 }
   nav a[aria-current]::after { position: absolute; width: 100%; bottom: 0; left: 0 }
-  .intro { width: 54% }
+
   .hero-content { padding-block: clamp(3.25rem, 4.65vw, 5rem) }
-  .modes { gap: 1.3rem }
-  .modes li + li { padding-inline-start: 1.3rem }
   .intro .button { padding-inline: clamp(1.3rem,1.8vw,1.9rem); font-size: 1.0625rem; min-height: 3.65rem }
   .intro .primary { min-width: 10rem }
 }
@@ -358,11 +406,11 @@ dialog::backdrop { background: #070b10ba }
   .header-actions .phone-link { font-size: .9rem; padding-inline: .7rem }
   .intro .button { min-height: 3.25rem; padding-inline: 1.15rem; font-size: 1rem }
   .intro .primary { min-width: 9rem }
-  .gallery { bottom: 1.5rem }
+
   .service-card { padding-inline: 1rem }
 }
 @media (min-width: 100rem) {
-  .hero-content { min-height: min(42vw, 49rem) }
+  .hero-content { min-height: max(52svh, min(42vw, 49rem)) }
   .slide { object-fit: contain; object-position: 76% bottom; background: #0c1015 }
   .panorama { width: min(100%, 117.6rem); margin-inline: auto }
   .panorama::after { background: linear-gradient(90deg,#0a0d10, #080b0fbe 27%, transparent 69%, transparent 95%,#0a0d10),linear-gradient(0deg,#06080bb8,transparent 22%) }
@@ -393,3 +441,54 @@ dialog::backdrop { background: #070b10ba }
 }
 
 .app-only, .topbar .app-only, .service-card .i-chevron-right { display: none }
+
+@media (min-width: 45.01rem) and (max-width: 76rem) {
+  .topbar .phone-link { padding: 0; width: 2.85rem; min-height: 2.85rem }
+  .phone-link bdi { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+  .header-actions { gap: .45rem }
+  nav { gap: 1rem }
+}
+@media (min-width: 45.01rem) and (max-width: 62rem) {
+  .machine { inset: 3rem -4% 3.5rem 46% }
+  .intro .button { font-size: .92rem }
+  h1 { font-size: 5.95vw }
+}
+@font-face {
+  font-family: Assamese;
+  src: url(assamese.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+.as-wordmark { display: none }
+:root:lang(as) { --display: Assamese, Inter, sans-serif; font-family: Assamese, Inter, sans-serif }
+:lang(as) .logo { position: relative; font-size: 1.13rem }
+:lang(as) .logo img { clip-path: inset(0 56% 0 0) }
+:lang(as) .as-wordmark {
+  display: grid; position: absolute; left: 46%; white-space: nowrap;
+  font-size: 1em; line-height: 1.14; font-weight: 790;
+}
+.as-wordmark b { font-size: 1.6em; color: var(--accent); font-weight: 900 }
+:lang(as) :is(h1,h2,.service-card span) { font-weight: 820; line-height: 1.26 }
+:lang(as) :is(h1,h2,h3,.location,.service-card span,.screen-title) { letter-spacing: normal }
+:lang(as) h1 { font-size: clamp(2rem, 4.55vw, 4.6rem) }
+:lang(as) .service-card span { font-size: clamp(1.35rem,2.1vw,1.8rem) }
+:lang(as) .intro .button { padding-inline: 1rem; min-width: 0 }
+:lang(as) .intro .actions { gap: .6rem }
+:lang(as) .topbar nav { gap: clamp(.86rem, 1.6vw, 1.7rem) }
+@media (min-width: 62rem) and (max-width: 73rem) {
+  :lang(as) .logo { font-size: 1rem }
+}
+
+@media (min-width: 45.01rem) and (max-width: 77rem) {
+  .intro .actions {
+    display: grid; grid-template-columns: 1fr 1fr; gap: .6rem;
+    width: min(100%, 22rem); margin-top: 1.35rem;
+  }
+  .intro .actions .button { padding: .7rem .25rem; gap: .32rem; min-width: 0; min-height: 3rem }
+  .intro .directions { grid-column: span 2 }
+  .intro { width: 44% }
+  :lang(as) .intro .actions .button { font-size: clamp(.81rem,1.64vw,.98rem) }
+}
+@media (min-width: 77.01rem) and (max-width: 90rem) {
+  .intro .actions .button { padding-inline: 1rem; min-width: 0 }
+}

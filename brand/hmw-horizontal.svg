@@ -13,7 +13,7 @@
     </g>
     <rect x="356" y="613" width="649" height="77" rx="38.5" fill="none" stroke="#ffbf00" stroke-width="41"/>
     <!-- HAPA -->
-    <g id="hapa" transform="matrix(1.14 0 -.22 1.27 1240 112)">
+    <g id="hapa" transform="matrix(1.17 0 -.25 1.74 1210 24)">
       <path d="M0 0h82v80h76V0h82v225h-82v-80H82v80H0Z"/>
       <path id="a" d="M251 225 322 0h127l76 225h-87l-10-36h-88l-10 36Zm111-94h55l-27-93Z"/>
       <path d="M534 225V0h178q47 0 47 46v62q0 46-47 46h-97v71Zm81-129h54q11 0 11-11V69q0-11-11-11h-54Z"/>
@@ -21,7 +21,7 @@
     </g>
   </g>
   <!-- Custom condensed lettering, with no font dependency -->
-  <g id="motor-works" fill="#fff" fill-rule="evenodd" transform="matrix(1.29 0 -.23 1.77 1180 456)">
+  <g id="motor-works" fill="#fff" fill-rule="evenodd" transform="matrix(1.35 0 -.29 2.51 1148 470)">
     <path d="M0 0h30l16 42L62 0h30v91H69V43L53 81H39L23 43v48H0Z"/>
     <path id="o" d="M118 0h40q16 0 16 16v59q0 16-16 16h-40q-16 0-16-16V16q0-16 16-16Zm13 20q-4 0-4 4v43q0 4 4 4h14q4 0 4-4V24q0-4-4-4Z"/>
     <path d="M183 0h70v22h-22v69h-26V22h-22Z"/>

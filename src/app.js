@@ -1,3 +1,5 @@
+import { initLanguage, translate } from './language.js'
+
 const nav = document.querySelector('#navigation')
 const toggle = document.querySelector('.menu-toggle')
 const links = [...nav.querySelectorAll('a')]
@@ -8,7 +10,7 @@ const appLayout = matchMedia(document.querySelector('#mobile-css').media)
 function setMenu(open) {
   nav.classList.toggle('open', open)
   toggle.setAttribute('aria-expanded', String(open))
-  toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu')
+  toggle.setAttribute('aria-label', translate(open ? 'Close menu' : 'Open menu'))
   if (open) links[0].focus()
 }
 toggle.addEventListener('click', () => setMenu(!nav.classList.contains('open')))
@@ -52,6 +54,7 @@ const gallery = document.querySelector('.gallery')
 let current = 0
 function showPhoto(index) {
   current = (index + slides.length) % slides.length
+  hero.classList.toggle('photo', current !== 0)
   slides.forEach((slide, i) => {
     slide.classList.toggle('current', i === current)
     steps[i].setAttribute('aria-pressed', String(i === current))
@@ -65,9 +68,23 @@ gallery.addEventListener('click', event => {
   showPhoto(index === undefined ? current + Number(step) : Number(index))
 })
 const hero = document.querySelector('.hero')
+const canvas = hero.querySelector('canvas')
+const loadScene = new IntersectionObserver(async ([entry]) => {
+  if (!entry.isIntersecting) return
+  loadScene.disconnect()
+  try {
+    const context = canvas.getContext('webgl2', {alpha: true, antialias: false, powerPreference: 'low-power'})
+    if (!context) return
+    const { mount } = await import(canvas.dataset.module)
+    mount(canvas, context)
+  } catch (error) {
+    console.warn('Using the equipment photo', error)
+  }
+})
+loadScene.observe(hero)
 let touch
 hero.addEventListener('touchstart', event => {
-  touch = event.touches.length === 1 ? event.touches[0] : null
+  touch = !appLayout.matches && !event.target.closest('.machine') && event.touches.length === 1 ? event.touches[0] : null
 }, { passive: true })
 hero.addEventListener('touchend', event => {
   if (!touch) return
@@ -91,20 +108,25 @@ const mapFallback = document.querySelector('.map-offline')
 const mapMessage = mapFallback.querySelector('strong')
 const retryMap = mapFallback.querySelector('button')
 let checkingMap = false
+let mapStatus = 'Map offline'
+function reportMap(status) {
+  mapStatus = status
+  mapMessage.textContent = translate(status)
+}
 
 async function updateMap() {
   if (!navigator.onLine) {
     mapFrame.hidden = true
     mapFrame.removeAttribute('src')
     mapFallback.hidden = false
-    mapMessage.textContent = 'Map offline'
+    reportMap('Map offline')
     retryMap.hidden = true
     return
   }
   if (currentScreen?.id !== 'contact' || checkingMap || !mapFrame.hidden) return
   checkingMap = true
   retryMap.hidden = true
-  mapMessage.textContent = 'Loading map…'
+  reportMap('Loading map…')
   try {
     // A cached PWA can report "online" without a route to Maps. Cross-origin
     // iframes also fire load on network failures, so check reachability first.
@@ -118,7 +140,7 @@ async function updateMap() {
     mapFallback.hidden = true
   } catch {
     if (navigator.onLine) {
-      mapMessage.textContent = 'Map unavailable'
+      reportMap('Map unavailable')
       retryMap.hidden = false
     }
   } finally {
@@ -133,7 +155,16 @@ const shareLocation = document.querySelector('.share-location')
 const locationStatus = document.querySelector('.location-status')
 const locationLink = document.querySelector('#contact .profile')
 shareLocation.hidden = !(navigator.share || navigator.clipboard?.writeText)
-if (!navigator.share) shareLocation.setAttribute('aria-label', 'Copy location link')
+function localizeScreen() {
+  setMenu(false)
+  if (currentScreen) screenTitle.textContent = translate(titles[currentScreen.id])
+  if (!navigator.share) shareLocation.setAttribute('aria-label', translate('Copy location link'))
+  reportMap(mapStatus)
+  locationStatus.textContent = ''
+  gallery.querySelector('[role="status"]').textContent = ''
+}
+initLanguage(localizeScreen)
+localizeScreen()
 shareLocation.addEventListener('click', async () => {
   locationStatus.textContent = ''
   const url = locationLink.href
@@ -143,10 +174,10 @@ shareLocation.addEventListener('click', async () => {
       await navigator.share({title, text: title, url})
     } else {
       await navigator.clipboard.writeText(url)
-      locationStatus.textContent = 'Location link copied'
+      locationStatus.textContent = translate('Location link copied')
     }
   } catch (error) {
-    if (error.name !== 'AbortError') locationStatus.textContent = 'Open the Google Business Profile to share the location.'
+    if (error.name !== 'AbortError') locationStatus.textContent = translate('Open the Google Business Profile to share the location.')
   }
 })
 
@@ -170,7 +201,7 @@ function renderScreen() {
     }
     next.classList.add('current-screen')
     document.body.dataset.screen = next.id
-    screenTitle.textContent = titles[next.id]
+    screenTitle.textContent = translate(titles[next.id])
     for (const link of tabLinks) {
       if (link.hash === '#' + next.id) link.setAttribute('aria-current', 'page')
       else link.removeAttribute('aria-current')
@@ -200,7 +231,7 @@ document.querySelectorAll('.logo, .back-home, .workshop-location, .workshop-link
       history.pushState({fromHome: currentScreen.id === 'home'}, '', link.hash)
       renderScreen()
     }
-    if (link.classList.contains('skip')) document.querySelector('.breakdown').focus()
+    if (link.classList.contains('skip')) document.querySelector('#headline').focus()
   })
 })
 
@@ -209,7 +240,7 @@ const enquiry = document.querySelector('#enquiry')
 const chatBase = details.querySelector('.whatsapp').href
 function openSheet(sheet, id) {
   const article = document.getElementById(sheet.id + '-' + id)
-  const title = article?.dataset.title || article?.querySelector('h3')?.textContent || 'All services'
+  const title = article?.dataset.title || article?.querySelector('h3')?.textContent || translate('All services')
   sheet.querySelector('h2').textContent = title
   for (const item of sheet.querySelectorAll('article')) {
     item.hidden = !!article && item !== article
@@ -243,6 +274,7 @@ restoreView()
 window.addEventListener('popstate', restoreView)
 window.addEventListener('hashchange', renderScreen)
 appLayout.addEventListener('change', () => {
+  if (appLayout.matches && current) showPhoto(0)
   setMenu(false)
   restoreView()
 })

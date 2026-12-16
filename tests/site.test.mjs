@@ -23,6 +23,9 @@ async function open(t, width = 390, options = {}) {
   const page = await browser.newPage({viewport: {width, height: 844}, reducedMotion: 'reduce', ...options})
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
+  page.on('console', message => {
+    if (/THREE.WebGLProgram: Shader Error|THREE.WebGLRenderer:.*failed/i.test(message.text())) errors.push(message.text())
+  })
   t.after(async () => {
     await page.close()
     assert.deepEqual(errors, [])
@@ -145,7 +148,7 @@ test('five mobile actions in order, follow screen, social links, Back and scroll
   assert.deepEqual(await items.evaluateAll(links => links.map(a => a.getAttribute('href'))), [
     '#home', 'tel:+917002889908', '#videos', 'https://wa.me/917002889908', '#contact'
   ])
-  assert.ok(await page.locator('.hero').isHidden())
+  assert.ok((await page.locator('.hero').boundingBox()).height >= 330)
   assert.ok(await page.locator('.menu-toggle').isHidden())
   assert.ok(await page.locator('footer').isHidden())
   const middle = await bar.locator('.follow span').boundingBox()
@@ -175,7 +178,7 @@ test('five mobile actions in order, follow screen, social links, Back and scroll
   assert.ok(await page.locator('#contact address').isVisible())
   assert.equal(await bar.locator('[aria-current]').textContent(), 'Navigate')
   await items.first().tap()
-  assert.ok(await page.locator('.breakdown').isVisible())
+  assert.ok(await page.locator('.hero').isVisible())
 })
 
 test('Navigate loads the workshop map on demand, uses the driving destination and shares the profile', async t => {
@@ -209,7 +212,22 @@ test('Navigate loads the workshop map on demand, uses the driving destination an
 
 test('a blocked map retains directions and supports retry without leaving Navigate', async t => {
   const page = await open(t, 320)
-  await page.route('https://www.google.com/maps?*', route => route.abort(), {times:1})
+  // WebKit may bypass Playwright routing for the no-cors HEAD request.
+  // Reject that probe specifically, keeping the iframe request independent.
+  if (useWebkit) {
+    await page.evaluate(() => {
+      const original = window.fetch
+      window.fetch = (url,options) => {
+        if (options?.method === 'HEAD' && new URL(url,location.href).origin === 'https://www.google.com') {
+          window.fetch = original
+          return Promise.reject(new TypeError('Map host unavailable'))
+        }
+        return original(url,options)
+      }
+    })
+  } else {
+    await page.route('https://www.google.com/maps?*', route => route.abort(), {times:1})
+  }
   await page.locator('.app-bar a[href="#contact"]').click()
   const retry = page.getByRole('button', {name:'Retry map'})
   await retry.waitFor()
@@ -220,9 +238,11 @@ test('a blocked map retains directions and supports retry without leaving Naviga
   assert.ok(await retry.isHidden())
 })
 
-test('breakdown and hire enquiries, system Back, Forward and drag-to-dismiss', async t => {
+test('only hire enquiries remain, system Back, Forward and drag-to-dismiss', async t => {
   const page = await open(t)
-  for (const [id, word] of [['breakdown','breakdown'],['digging','digging'],['transport','goods']]) {
+  assert.equal(await page.locator('.breakdown,.rescue,[data-enquiry-id="breakdown"]').count(),0)
+  assert.doesNotMatch(await page.locator('body').textContent(), /breakdown help|broken down on site/i)
+  for (const [id, word] of [['digging','digging'],['transport','goods']]) {
     await page.locator('[data-enquiry-id="' + id + '"]').click()
     const dialog = page.locator('#enquiry')
     assert.ok(await dialog.locator('#enquiry-' + id).isVisible())
@@ -268,21 +288,28 @@ test('standalone mode, deep links and return to desktop navigation', async t => 
 
 test('no horizontal overflow, clipped controls or overlapping video tiles', async t => {
   const page = await open(t)
-  for (const width of [320,360,375,390,412,540,600,720,721,768,900,992,993,1024,1169,1280,1440,1920]) {
-    await page.setViewportSize({width,height:800})
-    const issues = await page.evaluate(() => {
-      const errors = []
-      if (document.documentElement.scrollWidth > window.innerWidth) errors.push('document')
-      for (const el of document.querySelectorAll('button, .caption, .service-card, .topbar, .actions, .networks, .reach, .app-bar a, .current-screen, .shorts, h1, h2, figcaption')) {
-        if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) errors.push(el.className || el.tagName)
-      }
-      const frames = [...document.querySelectorAll('.shorts a')].map(el => el.getBoundingClientRect())
-      if (frames[1].x < frames[0].right || frames[2].x < frames[1].right) errors.push('overlapping video tiles')
-      return errors
-    })
-    assert.deepEqual(issues, [], 'Layout at ' + width + 'px ' + issues)
-    assert.equal(await page.locator('.app-bar').isVisible(),width <= 720)
-    assert.equal(await page.locator('.phone-link').isVisible(),width > 720)
+  for (const language of ['en', 'as']) {
+    if (language === 'as') await page.locator('.language').click()
+    await page.evaluate(() => document.fonts.ready)
+    for (const width of [320,360,375,390,412,540,600,720,721,768,900,992,993,1024,1169,1217,1233,1280,1440,1920]) {
+      await page.setViewportSize({width,height:800})
+      const issues = await page.evaluate(() => {
+        const errors = []
+        if (document.documentElement.scrollWidth > window.innerWidth) errors.push('document')
+        for (const el of document.querySelectorAll('button, .caption, .service-card, .topbar, .actions, .networks, .reach, .app-bar a, .current-screen, .shorts, h1, h2, figcaption')) {
+          if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) errors.push(el.className || el.tagName)
+        }
+        const buttons = document.querySelector('.playback').getBoundingClientRect()
+        const links = document.querySelector('.intro .actions').getBoundingClientRect()
+        if (links.right > buttons.left && links.bottom > buttons.top && buttons.bottom > links.top) errors.push('overlapping actions')
+        const frames = [...document.querySelectorAll('.shorts a')].map(el => el.getBoundingClientRect())
+        if (frames[1].x < frames[0].right || frames[2].x < frames[1].right) errors.push('overlapping video tiles')
+        return errors
+      })
+      assert.deepEqual(issues, [], language + ' layout at ' + width + 'px ' + issues)
+      assert.equal(await page.locator('.app-bar').isVisible(),width <= 720)
+      assert.equal(await page.locator('.phone-link').isVisible(),width > 720)
+    }
   }
 })
 
@@ -358,6 +385,12 @@ test('app icons, manifest, worker and full offline navigation', {timeout:25000},
     return images.filter(img=>!img.naturalWidth).map(img=>img.src)
   })
   assert.deepEqual(missing,[])
+  await page.locator('.language').click()
+  await page.reload()
+  assert.equal(await page.locator('html').getAttribute('lang'), 'as-IN')
+  assert.match(await page.locator('h1').innerText(),/মেৰামতি/)
+  assert.ok(await page.evaluate(async () => (await fetch('assamese.woff2')).ok))
+  assert.ok(await page.evaluate(async () => (await fetch(document.querySelector('canvas').dataset.module)).ok))
 })
 
 test('section links, persistent actions and motion preference', async t => {
@@ -382,8 +415,9 @@ test('header install action, manual fallback, native prompt and installed state'
   const page = await open(t,320)
   const install = page.locator('header .install')
   const rect = await install.boundingBox()
-  const location = await page.locator('.workshop-location').boundingBox()
-  assert.ok(rect.height >= 44 && rect.x >= location.x + location.width && rect.x + rect.width <= 320)
+  const language = await page.locator('header .language').boundingBox()
+  assert.ok(rect.height >= 44 && language.height >= 44 && rect.x >= language.x + language.width && rect.x + rect.width <= 320)
+  assert.ok(Math.abs(rect.y-language.y) <= 1)
   await install.click()
   assert.ok(await page.locator('#install-browser').isVisible())
   await page.keyboard.press('Escape')
@@ -428,4 +462,110 @@ test('keyboard focus is visible throughout the desktop page', async t => {
     })
     assert.ok(state.name && state.visible && state.outline !== 'none', JSON.stringify(state))
   }
+})
+
+test('language switch localizes the page, numbers, messages and mobile screens', async t => {
+  const page = await open(t,390)
+  const language = page.locator('.language')
+  const original = await page.locator('h1').innerText()
+  assert.match(await language.innerText(), /অসমীয়া/)
+  await language.click()
+  assert.equal(await page.locator('html').getAttribute('lang'),'as-IN')
+  assert.match(await page.title(), /নগাঁও|নগাঁৱ/)
+  assert.equal(await language.innerText(),'English')
+  assert.equal(await page.locator('link[rel=manifest]').getAttribute('href'),'manifest-as.json')
+  assert.match(await page.locator('.app-bar').innerText(),/ফোন/)
+  assert.match(await page.locator('#contact address').innerText(),/782002/)
+  assert.equal(await page.locator('.reach bdi').innerText(),'+91 70028 89908')
+  assert.doesNotMatch(await page.locator('body').textContent(), /[০-৯]/)
+  const untranslated = await page.evaluate(() => {
+    const walker = document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
+    const result = []
+    while (walker.nextNode()) {
+      const key = walker.currentNode.data.trim()
+      if (/[a-z]/i.test(key) && !['English','HapaMotorWorks','@hapamotorworks','contact@hapamotorworks.com'].includes(key)) result.push(key)
+    }
+    for (const attribute of ['aria-label','data-enquiry','alt','title','data-title']) {
+      for (const element of document.querySelectorAll('['+attribute+']')) {
+        const value = element.getAttribute(attribute)
+        if (!element.matches('.language') && /[a-z]/i.test(value)) result.push(value)
+      }
+    }
+    return result
+  })
+  assert.deepEqual(untranslated,[])
+  for (const [target,dialog] of [['[data-service="jcb"]','#details'],['[data-enquiry-id="digging"]','#enquiry']]) {
+    await page.locator(target).click()
+    assert.match(await page.locator(dialog+' h2').innerText(),/জেচিবি/)
+    const message = new URL(await page.locator(dialog+' .whatsapp').getAttribute('href')).searchParams.get('text')
+    assert.match(message,/জেচিবি/)
+    await page.goBack()
+  }
+  await page.locator('.app-bar [href="#contact"]').click()
+  assert.equal(await page.locator('.screen-title').innerText(),'বাট চাওক')
+  assert.match(await page.locator('.map-preview iframe').getAttribute('data-src'), /hl=as/)
+  await page.reload()
+  assert.equal(await page.locator('.screen-title').innerText(),'বাট চাওক')
+  await language.click()
+  assert.equal(await page.locator('.screen-title').innerText(),'Navigate')
+  await page.locator('.app-bar [href="#home"]').click()
+  assert.equal(await page.locator('h1').innerText(),original)
+})
+
+test('three taps interrupt digging, reduced motion waits, and the call follows the language', async t => {
+  const page = await open(t,390,{hasTouch:true,isMobile:true,deviceScaleFactor:3})
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator,'hardwareConcurrency',{value:2})
+  })
+  await page.reload()
+  const canvas = page.locator('.machine canvas')
+  const player = page.locator('.machine')
+  await page.waitForSelector('.hero.interactive')
+  assert.ok(await canvas.evaluate(el => el.width*el.height<=135000 && el.width<=el.clientWidth))
+  assert.ok(await page.getByRole('button',{name:'Play',exact:true}).isVisible())
+  assert.equal(await player.getAttribute('data-stage'),'dig')
+  assert.equal(await page.locator('.machine-controls,.trigger,.captions,.hits').count(),0)
+  assert.doesNotMatch(await player.innerText(),/tap 3 times/i)
+  await page.locator('.playback').click()
+  await canvas.tap()
+  await canvas.tap()
+  assert.equal(await player.getAttribute('data-stage'),'dig')
+  await page.locator('.stage').press('Enter')
+  await page.waitForSelector('[data-stage=fault]')
+  await page.locator('.playback').press('Enter')
+  assert.ok(await page.locator('[data-action=play]').isVisible())
+  await page.locator('.playback').press('Enter')
+  await page.waitForSelector('.call-bubble:visible',{timeout:6500})
+  await page.locator('.playback').click()
+  assert.match(await page.locator('.call-bubble').innerText(), /Hapa Motor Works/)
+  await page.locator('.language').click()
+  assert.match(await page.locator('.call-bubble').innerText(), /হাপা মটৰ ৱৰ্কছ/)
+  assert.equal(await page.locator('.call-bubble bdi').innerText(),'+91 70028 89908')
+  assert.equal(await player.getAttribute('data-stage'),'call')
+})
+
+test('automatic JCB story completes in under 30 seconds and can replay', {timeout:40000}, async t => {
+  const page = await open(t,390,{reducedMotion:'no-preference'})
+  const machine = page.locator('.machine')
+  await page.waitForSelector('.hero.interactive')
+  const start = Date.now()
+  for (const stage of ['dig','fault','call','arrival','repair','happy','end']) {
+    await page.waitForSelector('.machine[data-stage="'+stage+'"]',{timeout:10000})
+    assert.equal(await page.locator('.call-bubble').isVisible(),stage==='call')
+  }
+  assert.ok(Date.now()-start<30000)
+  await page.getByRole('button',{name:'Replay'}).click()
+  assert.equal(await machine.getAttribute('data-stage'),'dig')
+  assert.ok(await page.locator('.stage').isVisible())
+})
+
+test('equipment photo stays available if WebGL is disabled', async t => {
+  const page = await open(t)
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null })
+  await page.reload()
+  assert.ok(await page.locator('.playback').isHidden())
+  assert.ok(await page.locator('.slide.current').isVisible())
+  assert.ok(await page.locator('.slide.current').evaluate(el => el.naturalWidth>0))
+  await page.locator('.language').click()
+  assert.match(await page.locator('h1').innerText(),/মেৰামতি/)
 })

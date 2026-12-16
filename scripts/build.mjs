@@ -1,3 +1,5 @@
+import { build } from 'esbuild'
+import { assamese } from '../src/assamese.mjs'
 import { mkdir, cp, writeFile, readFile, readdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import sharp from 'sharp'
@@ -13,7 +15,9 @@ const sources = {
   'src/manifest.json': 'manifest.json',
   'src/site.css': 'site.css',
   'src/mobile.css': 'mobile.css',
-  'src/app.js': 'app.js',
+  'node_modules/@fontsource-variable/noto-sans-bengali/files/noto-sans-bengali-bengali-wght-normal.woff2': 'assamese.woff2',
+  'node_modules/@fontsource-variable/noto-sans-bengali/LICENSE': 'licenses/noto-sans-bengali.txt',
+  'node_modules/three/LICENSE': 'licenses/three.txt',
   'node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2': 'anton.woff2',
   'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2': 'inter.woff2',
   'node_modules/@fontsource/anton/LICENSE': 'licenses/anton.txt',
@@ -24,11 +28,19 @@ const sources = {
 for (const [file, destination] of Object.entries(sources)) {
   await cp(file, 'dist/' + destination)
 }
+await build({
+  entryPoints: ['src/app.js', 'src/excavator.js'], outdir: 'dist', format: 'esm',
+  target: 'es2022', bundle: true, minify: true, charset: 'utf8'
+})
+const manifest = JSON.parse(await readFile('src/manifest.json', 'utf8'), (_, value) =>
+  typeof value === 'string' ? assamese[value] ?? value : value)
+manifest.lang = 'as-IN'
+await writeFile('dist/manifest-as.json', JSON.stringify(manifest))
 await cp('assets', 'dist', {recursive:true})
 const images = (await readdir('assets',{recursive:true})).filter(name => name.endsWith('.webp')).sort()
 // Existing tabs can still be controlled by the previous cache-first worker.
 const assets = {}
-for (const name of ['app.js','site.css','mobile.css', ...images.filter(name => name.startsWith('team/'))]) {
+for (const name of ['app.js','excavator.js','hmw-horizontal.svg','site.css','mobile.css', ...images.filter(name => name.startsWith('team/'))]) {
   const digest = createHash('sha256').update(await readFile('dist/' + name)).digest('hex').slice(0,12)
   assets[name] = name + '?v=' + digest
 }
@@ -46,7 +58,7 @@ for (const [name, size, padding] of [['maskable',512,60],['apple',180,15]]) {
     .flatten({background:'#0b1120'}).png().toFile(`dist/icons/${name}.png`)
 }
 
-const files = ['index.html', 'icons/192.png', 'icons/512.png', 'icons/maskable.png', 'icons/apple.png',
+const files = ['index.html', 'app.js', 'excavator.js', 'manifest-as.json', 'icons/192.png', 'icons/512.png', 'icons/maskable.png', 'icons/apple.png',
   ...Object.values(sources).filter(name => !name.startsWith('licenses/')),
   ...images]
 const hash = createHash('sha256')

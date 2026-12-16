@@ -1,0 +1,221 @@
+// Keys are plain English text, before HTML escaping or URL encoding.
+// Use ASCII digits in both languages for dates, addresses and measurements.
+const year = new Date().getFullYear()
+
+export const assamese = {
+  // Business information and search results
+  'Hapa Motor Works': 'হাপা মটৰ ৱৰ্কছ',
+  'Hapa Motors': 'হাপা মটৰ্ছ',
+  'Hapa': 'হাপা',
+  'Motor Works': 'মটৰ ৱৰ্কছ',
+  'HMW': 'এইচ এম ডব্লিউ',
+  [`© ${year} Hapa Motor Works`]: `© ${year} হাপা মটৰ ৱৰ্কছ`,
+  'Khutikatia': 'খুটিকটীয়া',
+  'Nagaon': 'নগাঁও',
+  'Assam': 'অসম',
+  'India': 'ভাৰত',
+  'Khutikatia, Nagaon': 'খুটিকটীয়া, নগাঁও',
+  'Khutikatia, Nagaon, Assam': 'খুটিকটীয়া, নগাঁও, অসম',
+  'Khutikatia, near Prakash Body Construction Company': 'খুটিকটীয়া, প্ৰকাশ বডী কনষ্ট্ৰাকচন কোম্পানীৰ ওচৰত',
+  'Nagaon, Assam 782002, India': 'নগাঁও, অসম 782002, ভাৰত',
+  '26.3410246° N · 92.6678626° E': '26.3410246° উত্তৰ · 92.6678626° পূব',
+  'JCB & Heavy Truck Repair in Nagaon, Assam | Hapa Motor Works': 'অসমৰ নগাঁৱত জেচিবি আৰু গধুৰ ট্ৰাকৰ মেৰামতি | হাপা মটৰ ৱৰ্কছ',
+  'Call Hapa Motor Works in Khutikatia, Nagaon, Assam for JCB, excavator, hydraulic and heavy truck repairs, digging work and goods transport.':
+    'জেচিবি, এক্সকেভেটৰ, হাইড্ৰলিক ব্যৱস্থা আৰু গধুৰ ট্ৰাকৰ মেৰামতি, মাটি খন্দা আৰু মাল পৰিবহণৰ বাবে অসমৰ নগাঁৱৰ খুটিকটীয়াত থকা হাপা মটৰ ৱৰ্কছলৈ ফোন কৰক।',
+  'Hapa Motor Works badge between a dump truck and an excavator': 'এখন ডাম্পাৰ আৰু এখন এক্সকেভেটৰৰ মাজত হাপা মটৰ ৱৰ্কছৰ প্ৰতীক',
+  'Heavy equipment repair and bookings': 'গধুৰ যন্ত্ৰপাতিৰ মেৰামতি আৰু বুকিং',
+  'JCB and heavy truck repairs and equipment bookings in Nagaon, Assam.':
+    'অসমৰ নগাঁৱত জেচিবি আৰু গধুৰ ট্ৰাকৰ মেৰামতি আৰু যন্ত্ৰপাতিৰ বুকিং।',
+  'JCB and truck bookings': 'জেচিবি আৰু ট্ৰাকৰ বুকিং',
+  'Navigate to the workshop': 'ৱৰ্কশ্বপলৈ যোৱাৰ বাট চাওক',
+  'Follow Hapa Motor Works': 'হাপা মটৰ ৱৰ্কছক অনুসৰণ কৰক',
+
+  // Language, navigation and phone actions
+  'English': 'ইংৰাজী',
+  'Assamese': 'অসমীয়া',
+  'Language': 'ভাষা',
+  'Change language': 'ভাষা সলনি কৰক',
+  'Choose language': 'ভাষা বাছক',
+  'Switch to Assamese': 'অসমীয়াত চাওক',
+  'Switch to English': 'ইংৰাজীত চাওক',
+  'Main': 'মূল মেনু',
+  'Quick actions': 'সঘনাই ব্যৱহাৰ কৰা সুবিধাসমূহ',
+  'Skip to content': 'পোনে পোনে মূল অংশলৈ যাওক',
+  'Home': 'হোম',
+  'Back to home': 'মূল পৃষ্ঠালৈ ঘূৰি যাওক',
+  'Back to top': 'ওপৰলৈ যাওক',
+  'Open menu': 'মেনু খোলক',
+  'Close menu': 'মেনু বন্ধ কৰক',
+  'Close': 'বন্ধ কৰক',
+  'Services': 'সেৱা',
+  'Bookings': 'বুকিং',
+  'Videos': 'ভিডিঅ’',
+  'Our Team': 'আমাৰ দল',
+  'Our team': 'আমাৰ দল',
+  'Contact': 'যোগাযোগ',
+  'Call': 'ফোন কৰক',
+  'Call Now': 'এতিয়াই ফোন কৰক',
+  'Chat on WhatsApp': 'হোৱাটছএপত বাৰ্তা দিয়ক',
+  'Follow us': 'ফ’ল’ কৰক',
+  'Follow us on social media': 'ছ’চিয়েল মিডিয়াত আমাক অনুসৰণ কৰক',
+  'Navigate': 'বাট চাওক',
+  'Directions': 'যোৱাৰ বাট',
+  'Get Directions': 'যোৱাৰ বাট চাওক',
+
+  // Homepage and interactive equipment
+  'JCB & Truck': 'জেচিবি আৰু ট্ৰাক',
+  'Repair Experts': 'মেৰামতিৰ বিশেষজ্ঞ',
+  'JCB & Truck Repair Experts': 'জেচিবি আৰু ট্ৰাক মেৰামতিৰ বিশেষজ্ঞ',
+  'Mechanical, hydraulic and engine repairs for JCBs, excavators, heavy trucks and dumpers.':
+    'আমি জেচিবি, এক্সকেভেটৰ, গধুৰ ট্ৰাক আৰু ডাম্পাৰৰ যন্ত্ৰাংশ, হাইড্ৰলিক ব্যৱস্থা আৰু ইঞ্জিন মেৰামতি কৰোঁ।',
+  'Workshop with parking': 'ৱৰ্কশ্বপত পাৰ্কিঙৰ সুবিধা',
+  'Equipment photos': 'যন্ত্ৰপাতিৰ ফটো',
+  'Previous photo': 'আগৰ ফটো',
+  'Next photo': 'পিছৰ ফটো',
+  'Yellow JCB backhoe loader': 'হালধীয়া জেচিবি বেকহ’ লোডাৰ',
+  'Tracked hydraulic excavator': 'ট্ৰেকযুক্ত হাইড্ৰলিক এক্সকেভেটৰ',
+  'Heavy tipper truck': 'গধুৰ টিপাৰ ট্ৰাক',
+  'A JCB stops digging. The operator calls Hapa Motor Works and a mechanic gets it running again.':
+    'জেচিবিখন মাটি খান্দি থাকোঁতে বন্ধ হৈ পৰে। চালকে হাপা মটৰ ৱৰ্কছলৈ ফোন কৰে আৰু এজন মেকানিকে আহি জেচিবিখন আকৌ চলাই দিয়ে।',
+  'Calling…': 'ফোন কৰি আছে…',
+  'Replay': 'আকৌ চাওক',
+  'Play': 'চলাওক',
+  'Pause': 'থমাওক',
+  'Dig': 'খান্দক',
+  'Lift': 'দাঙক',
+  'Dump': 'মাটি ঢালক',
+
+  // Repairs and WhatsApp enquiries
+  'Our Services': 'আমাৰ সেৱাসমূহ',
+  'Repair services': 'মেৰামতিৰ সেৱা',
+  'View all': 'সকলো চাওক',
+  'View all services': 'সকলো সেৱা চাওক',
+  'All services': 'সকলো সেৱা',
+  'Close services': 'সেৱাৰ তালিকা বন্ধ কৰক',
+  'We don’t offer body work, wheel patti (leaf spring) work, welding, denting or painting.':
+    'আমি গাড়ীৰ বডী বা হুইল পাট্টি (লিফ স্প্ৰিং) মেৰামতি, ৱেল্ডিং, ডেণ্টিং বা ৰং কৰাৰ কাম নকৰোঁ।',
+  'Workshop repairs with heavy vehicle parking.':
+    'ৱৰ্কশ্বপত মেৰামতিৰ লগতে গধুৰ গাড়ীৰ বাবে পাৰ্কিঙৰ সুবিধা আছে।',
+  'Contact us for a quote and a repair time.': 'মেৰামতিৰ খৰচ আৰু সময় জানিবলৈ আমাৰ সৈতে যোগাযোগ কৰক।',
+  'JCB & Excavators': 'জেচিবি আৰু এক্সকেভেটৰ',
+  'Repairs for JCB backhoe loaders, excavators and other heavy hydraulic equipment.':
+    'জেচিবি বেকহ’ লোডাৰ, এক্সকেভেটৰ আৰু অন্যান্য গধুৰ হাইড্ৰলিক যন্ত্ৰপাতিৰ মেৰামতি।',
+  'Boom, bucket, pin and bush repairs': 'বুম, বাকেট, পিন আৰু বুছৰ মেৰামতি',
+  'Steering and axle repairs': 'ষ্টিয়াৰিং আৰু এক্সেলৰ মেৰামতি',
+  'Wiring, starters and electrical faults': 'ৱায়াৰিং, ষ্টাৰ্টাৰ আৰু আন বৈদ্যুতিক ত্ৰুটিৰ মেৰামতি',
+  'Oil, filters and scheduled maintenance': 'তেল আৰু ফিল্টাৰ সলনি, নিৰ্ধাৰিত সময়ত ছাৰ্ভিচিং',
+  'I need help with a JCB or excavator. Can we arrange a repair?':
+    'মোৰ জেচিবি বা এক্সকেভেটৰ মেৰামতি কৰিব লাগে। কেতিয়া কৰি দিব পাৰিব?',
+  'Trucks & Dumpers': 'ট্ৰাক আৰু ডাম্পাৰ',
+  'Mechanical and hydraulic repairs for heavy commercial trucks, tippers and dumpers.':
+    'গধুৰ বাণিজ্যিক ট্ৰাক, টিপাৰ আৰু ডাম্পাৰৰ যন্ত্ৰাংশ আৰু হাইড্ৰলিক ব্যৱস্থাৰ মেৰামতি।',
+  'Brake and steering repairs': 'ব্ৰেক আৰু ষ্টিয়াৰিঙৰ মেৰামতি',
+  'Clutch, propeller shaft and differential repairs': 'ক্লাচ, প্ৰপেলাৰ শ্বাফ্ট আৰু ডিফাৰেন্সিয়েলৰ মেৰামতি',
+  'Tipper hydraulics': 'টিপাৰৰ হাইড্ৰলিক ব্যৱস্থাৰ মেৰামতি',
+  'Electrical checks and routine servicing': 'বৈদ্যুতিক ব্যৱস্থাৰ পৰীক্ষা আৰু নিয়মীয়া ছাৰ্ভিচিং',
+  'I need a truck or dumper repair. Can we discuss the work and cost?':
+    'মোৰ ট্ৰাক বা ডাম্পাৰ মেৰামতি কৰিব লাগে। কাম আৰু খৰচৰ বিষয়ে কথা পাতিব পাৰিমনে?',
+  'Hydraulic Repairs': 'হাইড্ৰলিক মেৰামতি',
+  'For heavy machines that lose lifting power, leak oil or move slowly.':
+    'গধুৰ যন্ত্ৰই আগৰ দৰে বোজা দাঙিব নোৱাৰিলে, তেল লিক হ’লে বা গতি কমিলে আমি মেৰামতি কৰোঁ।',
+  'Hydraulic pump and motor repairs': 'হাইড্ৰলিক পাম্প আৰু মটৰৰ মেৰামতি',
+  'Cylinder repairs and seal replacement': 'চিলিণ্ডাৰ মেৰামতি আৰু ছীল সলনি',
+  'Hose, pipe and fitting replacement': 'হ’জ, পাইপ আৰু ফিটিং সলনি',
+  'Control valve repairs and pressure testing': 'কণ্ট্ৰ’ল ভাল্ভৰ মেৰামতি আৰু চাপৰ পৰীক্ষা',
+  'I need a hydraulic repair. Can we arrange an inspection?':
+    'মোৰ যন্ত্ৰৰ হাইড্ৰলিক ব্যৱস্থাত সমস্যা হৈছে। কেতিয়া পৰীক্ষা কৰি দিব পাৰিব?',
+  'Engine & Gearbox': 'ইঞ্জিন আৰু গিয়াৰবক্স',
+  'Diesel engine and transmission work for JCBs, heavy trucks and dumpers.':
+    'জেচিবি, গধুৰ ট্ৰাক আৰু ডাম্পাৰৰ ডিজেল ইঞ্জিন আৰু ট্ৰেন্সমিচনৰ কাম।',
+  'Engine diagnostics and overhauls': 'ইঞ্জিনৰ ত্ৰুটি চিনাক্তকৰণ আৰু অভাৰহ’লিং',
+  'Cylinder head and cooling system repairs': 'চিলিণ্ডাৰ হেড আৰু কুলিং ছিষ্টেমৰ মেৰামতি',
+  'Diesel fuel system checks': 'ডিজেল যোগান ব্যৱস্থাৰ পৰীক্ষা',
+  'Gearbox and transmission repairs': 'গিয়াৰবক্স আৰু ট্ৰেন্সমিচনৰ মেৰামতি',
+  'I need engine or gearbox work. Can we discuss a quote and timing?':
+    'মোৰ ইঞ্জিন বা গিয়াৰবক্সৰ কাম আছে। খৰচ কিমান হ’ব আৰু কিমান সময় লাগিব জনাবনে?',
+
+  // Vehicle hire
+  'JCB & Truck Bookings': 'জেচিবি আৰু ট্ৰাকৰ বুকিং',
+  'Equipment hire': 'ভাড়াত লওক',
+  'JCB for digging work': 'মাটি খন্দাৰ বাবে জেচিবি',
+  'JCB hire': 'জেচিবি ভাড়াত লওক',
+  'Digging & earthmoving': 'মাটি খন্দা আৰু আঁতৰোৱা',
+  'Book a JCB for digging, trenching or moving earth at your site.':
+    'আপোনাৰ কামৰ ঠাইত মাটি বা নলা খান্দিবলৈ আৰু মাটি আঁতৰাবলৈ জেচিবি বুক কৰক।',
+  'Subject to availability — call to check schedule': 'জেচিবি খালী থাকিলেহে বুক কৰিব পাৰিব। তাৰিখ জানিবলৈ ফোন কৰক।',
+  'Call to check': 'ফোন কৰি জানক',
+  'I want to book a JCB for digging work. Can you confirm the schedule and rate?':
+    'মাটি খান্দিবলৈ জেচিবি এখন বুক কৰিব বিচাৰিছোঁ। কেতিয়া খালী আছে আৰু ভাড়া কিমান জনাবনে?',
+  'Goods carrier truck': 'মালবাহী ট্ৰাক',
+  'Truck hire': 'ট্ৰাক ভাড়াত লওক',
+  'Goods transport': 'মাল পৰিবহণ',
+  'Call with your load details, pickup point and destination for a transport quote.':
+    'ভাড়া জানিবলৈ ফোন কৰক। কি মাল কিমান পৰিমাণে ক’ৰ পৰা ক’লৈ নিব লাগে জনাওক।',
+  'Call for availability and rates': 'ট্ৰাক কেতিয়া খালী আছে আৰু ভাড়া কিমান জানিবলৈ ফোন কৰক।',
+  'Call to book': 'বুক কৰিবলৈ ফোন কৰক',
+  'I want to book a goods truck. Can you confirm availability and rates?':
+    'মালবাহী ট্ৰাক এখন বুক কৰিব বিচাৰিছোঁ। কেতিয়া খালী আছে আৰু ভাড়া কিমান জনাবনে?',
+
+  // Social channels and videos
+  'Facebook': 'ফেচবুক',
+  'Instagram': 'ইনষ্টাগ্ৰাম',
+  'YouTube': 'ইউটিউব',
+  'WhatsApp': 'হোৱাটছএপ',
+  'Follow': 'ফ’ল’ কৰক',
+  'Subscribe': 'ছাবস্ক্ৰাইব কৰক',
+  'Featured Shorts': 'বাছনি কৰা শ্বৰ্টছ',
+  'Repair Videos': 'মেৰামতিৰ ভিডিঅ’',
+  'We share JCB and heavy equipment repair videos with mechanics and operators across India. Follow our workshop in Assam on Facebook.':
+    'সমগ্ৰ ভাৰতৰ মেকানিক আৰু চালকসকলৰ বাবে আমি জেচিবি আৰু গধুৰ যন্ত্ৰপাতি মেৰামতিৰ ভিডিঅ’ শ্বেয়াৰ কৰোঁ। অসমৰ আমাৰ ৱৰ্কশ্বপটোক ফেচবুকত অনুসৰণ কৰক।',
+  'Watch on Facebook': 'ফেচবুকত চাওক',
+  'JCB valve locks': 'জেচিবিৰ ভাল্ভ লক',
+  'Inside a gearbox': 'গিয়াৰবক্সৰ ভিতৰখন',
+  'Piston cooling jets': 'পিষ্টন কুলিং জেট',
+  'JCB valve locks on YouTube': 'ইউটিউবত জেচিবিৰ ভাল্ভ লকৰ ভিডিঅ’ চাওক',
+  'Inside a gearbox on YouTube': 'ইউটিউবত গিয়াৰবক্সৰ ভিতৰখন চাওক',
+  'Piston cooling jets on YouTube': 'ইউটিউবত পিষ্টন কুলিং জেটৰ ভিডিঅ’ চাওক',
+  'More videos': 'আৰু ভিডিঅ’',
+  'Facebook Reels': 'ফেচবুক ৰীলছ',
+  'Instagram Reels': 'ইনষ্টাগ্ৰাম ৰীলছ',
+
+  // Workshop and staff
+  'Meet the Team': 'আমাৰ দলক লগ পাওক',
+  'Founder & Advisor': 'প্ৰতিষ্ঠাপক আৰু উপদেষ্টা',
+  'Manager & Lead': 'পৰিচালক আৰু দলনেতা',
+  'Senior Mechanic': 'জ্যেষ্ঠ মেকানিক',
+  'Associate Mechanic': 'সহযোগী মেকানিক',
+  'Visit the Workshop': 'আমাৰ ৱৰ্কশ্বপলৈ আহক',
+  'Dedicated parking for heavy vehicles': 'গধুৰ গাড়ীৰ বাবে সুকীয়া পাৰ্কিঙৰ ব্যৱস্থা',
+  'Contact us': 'যোগাযোগ কৰক',
+  'Google Maps location of Hapa Motor Works': 'গুগল মেপত হাপা মটৰ ৱৰ্কছৰ অৱস্থান',
+  'Google Business Profile': 'গুগল বিজনেছ প্ৰফাইল',
+  'Map offline': 'ইণ্টাৰনেট নথকাত মেপ চাব পৰা নাই',
+  'Loading map…': 'মেপ লোড হৈ আছে…',
+  'Map unavailable': 'মেপ খুলিব পৰা নাই',
+  'Retry map': 'আকৌ চেষ্টা কৰক',
+  'Share location': 'অৱস্থান শ্বেয়াৰ কৰক',
+  'Copy location link': 'অৱস্থানৰ লিংক কপি কৰক',
+  'Location link copied': 'অৱস্থানৰ লিংক কপি কৰা হ’ল',
+  'Open the Google Business Profile to share the location.': 'অৱস্থান শ্বেয়াৰ কৰিবলৈ গুগল বিজনেছ প্ৰফাইল খোলক।',
+
+  // Installation instructions include inline, emphasised button names.
+  'Install': 'ইনষ্টল কৰক',
+  'Install app': 'এপ ইনষ্টল কৰক',
+  'Install the app': 'এপটো ইনষ্টল কৰক',
+  'Close instructions': 'নিৰ্দেশনা বন্ধ কৰক',
+  'In Safari, tap': 'ছাফাৰীত প্ৰথমে',
+  'Share': 'শ্বেয়াৰ',
+  ', then': ', তাৰ পিছত',
+  'Add to Home Screen': 'হোম স্ক্ৰীণত যোগ কৰক',
+  '. Tap': ' বিকল্পটো বাছক। শেষত',
+  'Add': 'যোগ কৰক',
+  'to keep Hapa Motor Works on your phone.': 'বুটামটো টিপিলে হাপা মটৰ ৱৰ্কছ আপোনাৰ ফোনত থাকিব।',
+  'Open your browser’s menu and choose': 'ব্ৰাউজাৰৰ মেনু খুলি',
+  'or': 'বা',
+  'Add to Home screen': 'হোম স্ক্ৰীণত যোগ কৰক',
+  '. If neither appears, open this page in Chrome.': ' বাছক। এটাও নেদেখিলে এই পৃষ্ঠাটো ক্ৰ’মত খোলক।',
+  'In Safari, tap Share, then Add to Home Screen. Tap Add to keep Hapa Motor Works on your phone.':
+    'ছাফাৰীত প্ৰথমে শ্বেয়াৰ, তাৰ পিছত হোম স্ক্ৰীণত যোগ কৰক বিকল্পটো বাছক। শেষত যোগ কৰক বুটামটো টিপিলে হাপা মটৰ ৱৰ্কছ আপোনাৰ ফোনত থাকিব।',
+  'Open your browser’s menu and choose Install app or Add to Home screen. If neither appears, open this page in Chrome.':
+    'ব্ৰাউজাৰৰ মেনু খুলি এপ ইনষ্টল কৰক বা হোম স্ক্ৰীণত যোগ কৰক বাছক। এটাও নেদেখিলে এই পৃষ্ঠাটো ক্ৰ’মত খোলক।'
+}

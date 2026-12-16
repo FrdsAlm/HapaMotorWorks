@@ -20,8 +20,8 @@ body {
   overflow: hidden;
   padding: 0;
 }
-.web-only, .hero, .menu-toggle, #navigation, .topbar .phone-link, .topbar .top-chat, footer,
-.exclusions, .rescue, .booking-grid, .stripes, .social, .service-card .i-arrow-up-right,
+.web-only, .menu-toggle, #navigation, .topbar .phone-link, .topbar .top-chat, footer,
+.exclusions, .booking-grid, .stripes, .social, .service-card .i-arrow-up-right,
 .team h2, .contact h2 { display: none }
 
 .masthead { box-shadow: none }
@@ -32,33 +32,11 @@ body {
   padding-inline: var(--gutter);
   gap: .5rem;
 }
-.topbar .logo img { width: clamp(6.4rem, 33vw, 8.25rem) }
+.topbar .logo img { width: clamp(7.85rem, 40vw, 10rem) }
 .header-actions { gap: .5rem }
-.topbar .workshop-location {
-  display: flex;
-  gap: .3rem;
-  font-size: .8rem;
-  line-height: 1.3;
-  font-weight: 590;
-  min-height: 2.75rem;
-}
-.workshop-location .i-map-pin { color: var(--accent); width: 1.1rem }
-.workshop-location .i-chevron-down { color: var(--muted); width: .95rem }
-.header-actions .install {
-  display: flex;
-  gap: 0;
-  justify-content: center;
-  flex: none;
-  font-size: 0;
-  background: var(--panel);
-  color: var(--accent);
-  padding: 0;
-  width: 2.75rem;
-  border-radius: 50%;
-}
-.header-actions .install .icon { width: 1.25rem; height: 1.25rem }
-body[data-screen]:not([data-screen="home"]) .topbar { display: grid; grid-template-columns: 2.75rem 1fr 2.75rem }
-body[data-screen]:not([data-screen="home"]) .topbar :is(.logo, .header-actions) { display: none }
+.header-actions .install { background: var(--panel) }
+body[data-screen]:not([data-screen="home"]) .topbar { display: grid; grid-template-columns: 2.75rem 1fr auto }
+body[data-screen]:not([data-screen="home"]) .topbar :is(.logo, .install) { display: none }
 body[data-screen]:not([data-screen="home"]) .back-home {
   display: grid;
   place-items: center;
@@ -105,35 +83,32 @@ h2 .app-only { display: inline }
 h3 { font-size: 1.05rem }
 
 /* Dashboard */
-.breakdown {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  width: 100%;
-  min-height: clamp(8.65rem, 37vw, 11.75rem);
-  border-radius: 1.15rem;
-  text-align: left;
-  padding: 1.1rem;
-  background: linear-gradient(90deg, #101317f2 0%, #101317ae 33%, #10131700 72%),
-    url(machines/hero-sm.webp) right center / cover no-repeat;
-  box-shadow: inset 0 0 0 1px #ffffff1c;
+.hero {
+  border-radius: 1.25rem; box-shadow: inset 0 0 0 1px #ffffff1c;
+  background: #171717;
 }
-.breakdown strong { font-size: clamp(1.22rem, 5.8vw, 1.75rem); line-height: 1.25; letter-spacing: -.04em; font-weight: 770 }
-.breakdown > span:not(.get-help) { color: #e1e3e6; font-size: .865rem; margin-top: .13rem }
-.get-help {
-  display: inline-flex;
-  align-items: center;
-  gap: .65rem;
-  font-size: .86rem;
-  font-weight: 730;
-  color: var(--ink);
-  background: var(--accent);
-  border-radius: 2rem;
-  padding: .55rem .95rem;
-  margin-top: .95rem;
+.hero-content {
+  padding: 1.3rem .25rem 1rem; display: flex; flex-direction: column; align-items: center;
+  min-height: max(52svh, min(105vw, 33rem));
 }
-.get-help .icon { width: 1.05rem; height: 1.05rem; stroke-width: 2.5 }
+.hero .gallery, .hero .intro :is(.actions, p), .hero .web-only { display: none }
+.intro { width: 100%; text-align: center; z-index: 1; text-shadow: 0 2px 8px #0009 }
+.intro .workshop-location {
+  display: inline-flex; gap: .35rem; color: white; font-size: .77rem;
+  text-transform: none; letter-spacing: 0; font-weight: 610;
+}
+.workshop-location .i-map-pin { color: var(--accent) }
+.workshop-location .i-chevron-down { width: 1em }
+h1 { font-size: clamp(2rem, 10.5vw, 3.35rem); line-height: 1.07; margin: .55rem 0 0 }
+.machine { position: relative; inset: auto; width: calc(100% + .5rem); flex: 1; min-height: min(65vw,22rem) }
+.call-bubble { font-size: clamp(.705rem, 3.2vw, 1.14rem); left: 5%; top: 16% }
+.panorama::after {
+  background: linear-gradient(180deg,#080b0fea 0%,#090c10ae 23%,transparent 52%,transparent 74%,#0c1015d9);
+}
+.hero.interactive:not(.photo) .panorama { background-position: 74% center }
+.slide { object-position: 90% 74%; object-fit: cover; top: 20%; height: 80% }
+.hero:not(.interactive) .panorama::after { background: linear-gradient(#101215 20%,#10121550 48%,transparent 74%,#101215a6) }
+.text-button .app-only { display: inline }
 #services, .bookings { padding: 1.3rem 0 0 }
 .section-top { margin-bottom: .8rem; gap: .25rem }
 .text-button {
@@ -367,8 +342,8 @@ dialog {
 .quote p { font-size: .86rem }
 .quote .button { font-size: .94rem }
 @media (max-width: 23.5rem) {
-  .topbar .logo img { width: 6.1rem }
-  .topbar .workshop-location { font-size: .73rem; gap: .15rem }
+  .topbar .logo img { width: 39vw }
+  .language { padding-inline: .52rem; gap: .3rem }
   .header-actions, .topbar { gap: .25rem }
   .service-card { padding: .7rem .52rem }
   .service-card .i-chevron-right { display: none }
@@ -399,5 +374,14 @@ dialog {
   dialog[open] { animation: show-sheet .24s cubic-bezier(.15,.8,.25,1) }
   .app-bar a, .workshop-links a, .profiles a, .reels a { transition: transform .13s }
   .app-bar a:active, .workshop-links a:active, .profiles a:active, .reels a:active,
-  .hire-options button:active, .service-card:active, .breakdown:active { transform: scale(.97) }
+  .hire-options button:active, .service-card:active { transform: scale(.97) }
 }
+
+:lang(as) .logo { font-size: clamp(.84rem,4.35vw,1.1rem) }
+:lang(as) h1 { font-size: clamp(1.68rem,7.9vw,2.65rem) }
+:lang(as) :is(h2,h2.app-only,.sheet-title h2,.section-top h2,.service-card span) {
+  font-family: Assamese, Inter, sans-serif; line-height: 1.4; letter-spacing: normal;
+}
+:lang(as) .service-card span { font-size: clamp(.85rem,3.65vw,1.13rem); font-weight: 690 }
+:lang(as) .app-bar a { font-size: clamp(.66rem,2.93vw,.83rem) }
+:lang(as) .app-bar a, :lang(as) .hire-options strong, :lang(as) .profiles strong { letter-spacing: normal }
