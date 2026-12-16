@@ -80,13 +80,14 @@ test('team portraits match their roles, with founder first and manager second', 
     ['Founder & Advisor', '/team/founder.webp'],
     ['Manager & Lead', '/team/manager.webp'],
     ['Senior Mechanic', '/team/senior.webp'],
-    ['Specialist Mechanic', '/team/specialist.webp'],
-    ['Team Member', null]
+    ['Senior Mechanic', '/team/specialist.webp'],
+    ['Associate Mechanic', '/team/associate.webp']
   ])
-  assert.equal(await page.locator('#team .pending').count(), 1)
-  const manager = await sharp('dist/team/manager.webp').metadata()
-  assert.equal(manager.hasAlpha, true)
-  assert.equal(manager.width, manager.height)
+  assert.equal(await page.locator('#team .pending').count(), 0)
+  for (const [, path] of roster) {
+    const {width, height, hasAlpha} = await sharp('dist' + path).metadata()
+    assert.deepEqual([width, height, hasAlpha], [500, 500, true], path)
+  }
 })
 
 test('tablet navigation, gallery controls and swipe gestures', async t => {

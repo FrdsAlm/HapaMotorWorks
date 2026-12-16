@@ -73,8 +73,8 @@ export const team = [
   { role: 'Founder & Advisor', photo: 'founder' },
   { role: 'Manager & Lead', photo: 'manager' },
   { role: 'Senior Mechanic', photo: 'senior' },
-  { role: 'Specialist Mechanic', photo: 'specialist' },
-  { role: 'Team Member', photo: null }
+  { role: 'Senior Mechanic', photo: 'specialist' },
+  { role: 'Associate Mechanic', photo: 'associate' }
 ]
 
 export const shorts = [

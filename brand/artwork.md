@@ -22,6 +22,10 @@ Use case: background-extraction. Edit the attached portrait for a staff director
 
 Use case: background-extraction. Edit the attached photo into a staff portrait cutout of ONLY the man in the BLUE T-shirt in the top center. Remove all background, the field, and the second person at the bottom completely. True transparent background. Rotate his tilted photo clockwise so his shoulders are level and his head upright. Keep his actual face, features, age, gaze, expression, beard and moustache, hair, skin, build, blue shirt exactly the same so it's obviously the exact same person. Preserve the original angle of his face with the same gaze. Gently correct uneven sunlight on the face, no beautification, no smoothing, no restyling, no change of identity. Square portrait framing from the chest up, full head with a little space above hair, centered horizontally, both shoulders, natural photo texture. No added text, no border, no backdrop, no shadow.
 
+## associate
+
+The Associate Mechanic portrait is a chest-up cutout from the supplied motorcycle photo. The image edit retains his original white shirt and removes the motorcycle and background to match the other transparent staff portraits.
+
 ## manager
 
 The inputs for the final portrait were the supplied close-up in a pale shirt and the JCB coveralls.
