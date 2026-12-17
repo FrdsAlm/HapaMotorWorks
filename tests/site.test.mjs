@@ -39,6 +39,35 @@ async function open(t, width = 390, options = {}) {
   return page
 }
 
+test('link previews expose the workshop banner without JavaScript', async t => {
+  const page = await open(t, 390, {javaScriptEnabled:false})
+  const site = new URL(process.env.SITE_URL || 'https://hapamotorworks.com/')
+  if (!site.pathname.endsWith('/')) site.pathname += '/'
+  const banner = new URL('workshop.jpg', site).href
+  const meta = key => page.locator(`head meta:is([property="${key}"], [name="${key}"])`).getAttribute('content')
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), site.href)
+  assert.equal(await meta('og:url'), site.href)
+  assert.equal(await meta('og:image'), banner)
+  if (site.protocol === 'https:') assert.equal(await meta('og:image:secure_url'), banner)
+  assert.equal(await meta('twitter:card'), 'summary_large_image')
+  assert.equal(await meta('twitter:image'), banner)
+  assert.match(await meta('og:image:alt'), /Hapa Motor Works/)
+  for (const key of ['title','description','image:alt']) {
+    assert.equal(await meta('twitter:'+key), await meta('og:'+key))
+  }
+  const schema = JSON.parse(await page.locator('[type="application/ld+json"]').textContent())
+  assert.equal(schema.image, banner)
+
+  const response = await page.request.get(base+'/workshop.jpg')
+  assert.equal(response.status(), 200)
+  assert.equal(response.headers()['content-type'], 'image/jpeg')
+  assert.equal(await meta('og:image:type'), 'image/jpeg')
+  const {format,width,height} = await sharp(await response.body()).metadata()
+  assert.deepEqual([format,width,height], ['jpeg',1200,630])
+  assert.equal(await meta('og:image:width'), String(width))
+  assert.equal(await meta('og:image:height'), String(height))
+})
+
 test('workshop information, directions, contact targets and quote context', async t => {
   const page = await open(t, 1280)
   const schema = JSON.parse(await page.locator('[type="application/ld+json"]').textContent())

@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import sharp from 'sharp'
 import { renderPage } from '../src/page.mjs'
 
-const base = new URL(process.env.SITE_URL || 'https://hapamotors.com/')
+const base = new URL(process.env.SITE_URL || 'https://hapamotorworks.com/')
 if (!base.pathname.endsWith('/')) base.pathname += '/'
 await mkdir('dist/icons', { recursive: true })
 await mkdir('dist/licenses', { recursive: true })

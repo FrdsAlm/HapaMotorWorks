@@ -18,12 +18,14 @@ const socials = [
 function head(base, assets) {
   const url = file => new URL(file, base).href
   const title = 'JCB & Heavy Truck Repair in Nagaon, Assam | Hapa Motor Works'
+  const banner = url('workshop.jpg')
+  const bannerAlt = 'Hapa Motor Works badge between a dump truck and an excavator'
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'AutoRepair',
     name: shop.name, alternateName: 'HMW', description, url: base,
     telephone: phone, email: shop.email, hasMap: shop.profile,
-    logo: url('icons/512.png'), image: url('workshop.jpg'),
+    logo: url('icons/512.png'), image: banner,
     sameAs: [shop.facebook, shop.instagram, shop.youtube, shop.profile],
     address: {
       '@type': 'PostalAddress', streetAddress: shop.street, addressLocality: shop.town,
@@ -53,9 +55,17 @@ function head(base, assets) {
     <meta property="og:title" content="${title}">
     <meta property="og:description" content="${description}">
     <meta property="og:url" content="${base}">
-    <meta property="og:image" content="${url('workshop.jpg')}">
-    <meta property="og:image:alt" content="Hapa Motor Works badge between a dump truck and an excavator">
+    <meta property="og:image" content="${banner}">
+    ${banner.startsWith('https:') ? `<meta property="og:image:secure_url" content="${banner}">` : ''}
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="${bannerAlt}">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${title}">
+    <meta name="twitter:description" content="${description}">
+    <meta name="twitter:image" content="${banner}">
+    <meta name="twitter:image:alt" content="${bannerAlt}">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="hmw.svg">
     <link rel="apple-touch-icon" href="icons/apple.png">

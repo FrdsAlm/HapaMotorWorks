@@ -22,10 +22,10 @@ npm run preview
 
 ## Publish
 
-The production URL defaults to `https://hapamotors.com/`, inferred from the contact email. Confirm the domain before launch. If the address changes, set `SITE_URL` to the full public URL, including any subdirectory, when building. The build uses it for canonical and Open Graph URLs, structured data, robots.txt and the sitemap.
+The production URL defaults to `https://hapamotorworks.com/`. If the address changes, set `SITE_URL` to the full public URL, including any subdirectory, when building. The build uses it for the canonical URL, link previews, structured data, robots.txt and the sitemap. Open Graph and X cards use `workshop.jpg`, a 1200 × 630 JPEG built from [the Hapa Motor Works banner](brand/banner.png).
 
 ```sh
-SITE_URL=https://hapamotors.com/ npm run build
+SITE_URL=https://hapamotorworks.com/ npm run build
 ```
 
 Serve the **contents of dist/** over HTTPS. Keep the worker and manifest beside index.html. Allow the browser to revalidate sw.js. A new worker takes over when tabs using the previous version close. The app caches the local site, service directory and contact information after its first online visit. Videos, Maps and WhatsApp require their respective network services. Phone calls use the device dialler.
