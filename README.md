@@ -34,9 +34,9 @@ The download icon beside the language switch opens the native installation promp
 
 ## Homepage and languages
 
-The Three.js backhoe story runs once in 27.6 seconds. Three taps during the opening digging sequence start the repair early. The operator’s call is part of the animation. No outgoing call is placed. Playback pauses when the scene is offscreen. Reduced-motion visitors can start it with Play. The equipment photo remains available without WebGL 2.
+The Three.js backhoe story runs once in 27.6 seconds. The rear arm digs and swings a load to the side. A leaking hydraulic connection stops the machine. With the bucket grounded, the mechanic tightens the fitting and steps clear before digging resumes. Three taps during the opening digging sequence start the repair early. The operator’s call is part of the animation. No outgoing call is placed. Playback pauses when the scene is offscreen. Reduced-motion visitors can start it with Play. The equipment photo remains available without WebGL 2.
 
-[Playback](src/excavator.js) targets 24 fps with a 360,000-pixel limit, or 20 fps and 135,000 pixels when the device reports limited memory, four or fewer logical processors, or data saver mode. [The timeline](src/story.js) controls the [backhoe](src/machine.js) and [crew](src/crew.js).
+[Playback](src/excavator.js) targets 24 fps with a 360,000-pixel limit, or 20 fps and 135,000 pixels when the device reports limited memory, four or fewer logical processors, or data saver mode. [The timeline](src/story.js) coordinates the [digging stroke](src/motion.js), [backhoe](src/machine.js), [gravel](src/earth.js) and [crew](src/crew.js).
 
 The header switches between English and অসমীয়া. [The language module](src/language.js) remembers the choice when storage is available. Add corresponding plain text entries to [the Assamese dictionary](src/assamese.mjs) when changing the copy. Keep the digits 0–9 in both languages.
 

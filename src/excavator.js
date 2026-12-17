@@ -1,23 +1,23 @@
 import { OrthographicCamera, PCFShadowMap, Scene, WebGLRenderer } from 'three'
-import { buildStory, diggingTime, duration, stage } from './story.js'
+import { buildStory, stage } from './story.js'
+import { diggingTime, duration } from './motion.js'
 
-export function mount(canvas,context) {
+export function mount(canvas,context,lowPower) {
   const hero = canvas.closest('.hero')
   const player = canvas.closest('.machine')
   const playback = player.querySelector('.playback')
   const surface = player.querySelector('.stage')
   const bubble = player.querySelector('.call-bubble')
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
-  const renderer = new WebGLRenderer({canvas,context,alpha:true,antialias:false})
+  const renderer = new WebGLRenderer({canvas,context,alpha:true,antialias:!lowPower})
   const scene = new Scene()
   const camera = new OrthographicCamera(-1,1,1,-1,.1,60)
-  const lowPower = navigator.hardwareConcurrency<=4 || navigator.deviceMemory<=4 || navigator.connection?.saveData
   renderer.shadowMap.enabled = !lowPower
   renderer.shadowMap.type = PCFShadowMap
   const draw = buildStory(scene,camera,lowPower)
   const pixelLimit = lowPower ? 135000 : 360000
   const interval = 1000/(lowPower ? 20 : 24)
-  let aspect = 1, time = -diggingTime, phase = 0, taps = 0
+  let aspect = 1, time = -diggingTime, interruptedAt = diggingTime, taps = 0
   let playing = !motion.matches, inView = false, lastTime, nextFrame, frame, kickAt
   let currentStage, currentAction
   function controls() {
@@ -34,7 +34,7 @@ export function mount(canvas,context) {
   }
   function render(now) {
     const kick = kickAt ? Math.sin(Math.PI*Math.min(1,(now-kickAt)/230)) : 0
-    draw(time,phase,aspect,kick)
+    draw(time,interruptedAt,aspect,kick)
     renderer.render(scene,camera)
     controls()
   }
@@ -47,7 +47,6 @@ export function mount(canvas,context) {
       nextFrame = Math.max(now,(nextFrame ?? now)+interval)
       if (nextFrame===now) nextFrame += interval
       time = Math.min(duration,time+dt)
-      if (time<0) phase = ((diggingTime+time)/3.2)%1
       if (time===duration) playing = false
       render(now)
     }
@@ -71,7 +70,8 @@ export function mount(canvas,context) {
   function playPause() {
     if (time===duration) {
       time = -diggingTime
-      phase = taps = 0
+      interruptedAt = diggingTime
+      taps = 0
       kickAt = undefined
     }
     playing = !playing
@@ -80,7 +80,10 @@ export function mount(canvas,context) {
   function tap() {
     if (time>=0) return
     taps++
-    if (taps===3) time = 0
+    if (taps===3) {
+      interruptedAt = diggingTime+time
+      time = 0
+    }
     kickAt = performance.now()
   }
   playback.addEventListener('click',playPause)

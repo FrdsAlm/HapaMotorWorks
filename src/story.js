@@ -1,12 +1,10 @@
 import * as T from 'three'
-import { shadow } from './geometry.js'
+import { earth } from './earth.js'
 import { driver, mechanic } from './crew.js'
-import { machine } from './machine.js'
+import { machine, union } from './machine.js'
+import { armPose, diggingTime, duration, restart } from './motion.js'
 
-export const diggingTime = 6.4
-export const duration = 21.2 // Seconds from the fault to the end of the last scoop.
 const ease = T.MathUtils.smoothstep
-const mix = T.MathUtils.lerp
 const windowed = (t,a,b,c,d) => ease(t,a,b)-ease(t,c,d)
 
 export function stage(t) {
@@ -19,84 +17,55 @@ export function stage(t) {
   return 'end'
 }
 
-// Small instanced meshes for the gravel and smoke. Particle positions are
-// functions of story time so that tapping, pausing or replaying never drifts.
-function effects(scene) {
-  const dummy = new T.Object3D()
-  function cluster(count,geometry,color,opacity=1) {
-    const material = new T.MeshLambertMaterial({color,flatShading:true,transparent:opacity<1,opacity})
-    const particles = new T.InstancedMesh(geometry,material,count)
-    particles.frustumCulled = false
-    scene.add(particles)
-    return particles
-  }
-  const rocks = cluster(38,new T.DodecahedronGeometry(1),0xad6e38)
-  // Use a small group of feathered, translucent particles rather than
-  // solid faceted smoke. Share one radial opacity map across all billows.
-  const rgba = new Uint8Array(64*64*4)
-  for (let i=0;i<64*64;i++) {
-    const r = Math.hypot(i%64-31.5,Math.floor(i/64)-31.5)/32
-    rgba.set([255,255,255,Math.round(255*(1-ease(r,0,1)))],i*4)
-  }
-  const puff = new T.DataTexture(rgba,64,64)
-  puff.magFilter = T.LinearFilter
-  puff.needsUpdate = true
-  const cloud = Array.from({length:10}, (_,i) => {
-    const sprite = new T.Sprite(new T.SpriteMaterial({map:puff,color:i%3 ? 0x302a27 : 0x887861,depthWrite:false}))
-    scene.add(sprite)
-    return sprite
+// Gravity-fed drips from the supply connection stop as the seal tightens.
+function leak(scene) {
+  const [x,y,z] = union
+  const oil = new T.MeshPhongMaterial({color:0xf17b18,emissive:0x732604,specular:0xffdf90,shininess:60})
+  const bead = new T.SphereGeometry(1,10,8)
+  const drops = Array.from({length:3},() => {
+    const drop = new T.Mesh(bead,oil)
+    scene.add(drop)
+    return drop
   })
-  const pile = cluster(52,new T.DodecahedronGeometry(1),0x92603a)
-  for (let i=0;i<pile.count;i++) {
-    const f = i/pile.count
-    dummy.position.set(4.32+Math.sin(i*27)*f,.26*(1-f),Math.cos(i*14)*f*.91)
-    dummy.rotation.set(i,i*.34,0)
-    dummy.scale.setScalar(.125+.113*(1-f))
-    dummy.updateMatrix()
-    pile.setMatrixAt(i,dummy.matrix)
-  }
-  return (t,phase,x,y,tilt) => {
-    rocks.visible = phase>.35 && phase<.97
-    if (rocks.visible) {
-      for (let i=0;i<rocks.count;i++) {
-        const age = Math.max(0,(phase-.653)*3.2-.004*i)
-        const a = -.54+.26*Math.cos(i*24), b = .01+.138*Math.sin(i*17)
-        dummy.position.set(x+a*Math.cos(tilt)-b*Math.sin(tilt)-age*(1.14+.41*Math.sin(i)),
-          Math.max(.11,y+a*Math.sin(tilt)+b*Math.cos(tilt)-age*age*5.1),
-          .327*Math.cos(i*9))
-        dummy.rotation.set(i+age*7,i*3,age*4)
-        dummy.scale.setScalar((.077+.039*Math.cos(i))*(1-ease(phase,.867,.97)))
-        dummy.updateMatrix()
-        rocks.setMatrixAt(i,dummy.matrix)
-      }
-      rocks.instanceMatrix.needsUpdate = true
-    }
-    for (let i=0;i<cloud.length;i++) {
-      const sprite = cloud[i]
-      const age = (t*.62+i/cloud.length)%1
-      sprite.visible = t>=0 && t<8.6
-      if (!sprite.visible) continue
-      sprite.position.set(-1.66-age*.86+Math.sin(i*11)*.14,2.23+age*1.86,.22+Math.sin(i)*.21)
-      sprite.scale.setScalar(.45+age*1.18)
-      sprite.material.opacity = .66*(1-ease(age,.18,1))*ease(t,0,.59)*(1-ease(t,3.3,8.6))
+  const stain = new T.Mesh(new T.CircleGeometry(1,20),new T.MeshPhongMaterial({color:0x431f0b,specular:0xffb353}))
+  stain.position.set(x,.021,z+.17)
+  stain.rotation.x = -Math.PI/2
+  scene.add(stain)
+  return t => {
+    stain.visible = t>.64
+    const pool = .28*ease(t,.64,9.8)
+    stain.scale.set(pool,pool*.62,1)
+    for (let i=0;i<drops.length;i++) {
+      const drop = drops[i]
+      const age = (t-.28*i)%.84
+      const born = t-age
+      drop.visible = born>=0 && t>=.28*i && born<12.24 && age<.61
+      if (!drop.visible) continue
+      const fall = Math.max(0,age-.092)
+      const radius = .048*ease(age,0,.08)*(1-.51*ease(t,1.47,3))
+      drop.position.set(x+.024*Math.sin(i),y-.101-4.905*fall**2,z+.068+fall*.22)
+      drop.scale.set(radius,radius*(1.25+fall*4),radius)
     }
   }
 }
 
-// Turning towards the loader foreshortens its length during the push-in.
-// Fit both the horizontal silhouette and the roof-to-ground span. Widescreen
-// and tall phone canvases therefore use the same uninterrupted camera move.
-export function framing(t,aspect) {
-  const close = windowed(t,.76,3.04,15.38,17.66)
-  const call = windowed(t,1.33,3,6.86,9.23)
-  const repair = windowed(t,7.41,9.98,12.71,14.72)
-  const yaw = .278+.546*close+.109*call-.244*repair
-  const pitch = .16-.044*close-.067*repair
-  const width = 12.76-3.07*close-.63*call+1.32*repair
-  const height = Math.max(width/aspect,6.54-.32*close-.26*repair)
-  const x = .063-.38*close-.17*call+.18*repair
-  const y = 2.15+.045*call-.145*repair+Math.max(0,height-7)*.135
-  return {x,y,yaw,pitch,height}
+// Only the diagnosis and repair push in on the rear valve block. The dig
+// widens with the reach and tilts down to follow the bucket over the pile.
+export function framing(t,aspect,interruptedAt=diggingTime) {
+  const opening = t<0 ? t : interruptedAt-diggingTime
+  const swing = windowed(opening,-3.82,-2.09,-1.04,0)*(1-ease(t,0,1.12))
+    +windowed(t,restart+1.97,restart+3.23,duration-.91,duration)
+  const fault = windowed(t,.03,1.29,1.94,3.29)
+  const call = windowed(t,1.89,3.32,6.64,9.27)
+  const service = windowed(t,6.94,9.95,13.03,15.69)
+  const yaw = .248-.089*swing+.67*call+.312*service
+  const pitch = .192+.173*swing-.087*call+.026*service
+  const width = 13.64-1.24*swing-7.62*fault-4.25*call-10.25*service
+  const height = Math.max(width/aspect,6.58+.86*swing-2.66*fault-.36*call-4.13*service)
+  const x = .66-.36*swing+1.59*fault-1.09*call+2.15*service
+  const y = 2.08-.47*swing-.51*fault+.09*call-.84*service+Math.max(0,height-7)*.096
+  const z = .74*service+.45*fault
+  return {x,y,z,yaw,pitch,height}
 }
 
 export function buildStory(scene,camera,lowPower) {
@@ -116,44 +85,34 @@ export function buildStory(scene,camera,lowPower) {
   scene.add(key,rim)
   const backhoe = machine(scene)
   const operator = driver(scene)
-  const repair = mechanic(scene)
-  const dust = effects(scene)
-  const contact = shadow(scene,4.68,0,2.64,2.25)
+  const repair = mechanic(scene,backhoe.nut)
+  const gravel = earth(scene)
+  const drip = leak(scene)
   if (!lowPower) scene.traverse(object => {
     if (!object.isMesh || !object.material.isMeshPhongMaterial) return
     object.castShadow = true
     object.receiveShadow = true
   })
 
-  // Capture the exact phase at a three-tap interruption. The arm eases into
-  // the stalled pose instead of cutting to the end of a different stroke.
-  return (t,initialPhase,aspect,kick) => {
-    const view = framing(t,aspect)
+  return (t,interruptedAt,aspect,kick) => {
+    const view = framing(t,aspect,interruptedAt)
     camera.left = -(camera.right = view.height*aspect/2)
     camera.bottom = -(camera.top = view.height/2)
-    camera.position.set(view.x-22*Math.sin(view.yaw),view.y+22*Math.tan(view.pitch),22*Math.cos(view.yaw))
-    camera.lookAt(view.x,view.y,0)
-    camera.updateProjectionMatrix()
+    camera.position.set(view.x-22*Math.sin(view.yaw),view.y+22*Math.tan(view.pitch),view.z+22*Math.cos(view.yaw))
+    camera.lookAt(view.x,view.y,view.z)
 
-    const phase = t<0 ? initialPhase : t<17.6 ? initialPhase : Math.min(1,(t-17.6)/3.2)
-    const stop = windowed(t,0,.64,16.87,17.6)
-    const down = windowed(phase,0,.297,.371,.584)
-    const scoop = windowed(phase,.26,.437,.564,.819)
-    const release = windowed(phase,.551,.693,.797,.998)
-    const x = mix(4.59+.446*down-.67*scoop+.479*release,4.83,stop)
-    const y = mix(1.66-.951*down+.49*scoop+.12*release,1.08,stop)
-    const tilt = mix(.041+.88*down-.69*scoop+.997*release,.375,stop)
-    backhoe.dig(x,y,tilt)
-    contact.position.x = x-.52
-    contact.material.opacity = .64-.45*ease(y,.62,2.25)
-    const rattle = windowed(t,0,.07,.24,.741)+.45*windowed(t,14.27,14.49,14.71,14.98)
-    backhoe.frame.rotation.z = rattle*.019*Math.sin(t*41)+.019*kick
-    backhoe.frame.position.y = .052*Math.abs(rattle*Math.sin(t*33))+.06*kick
-    backhoe.door.rotation.y = 1.99*windowed(t,1.03,2.11,16.12,17.1)
-    backhoe.headlights.visible = t<0 || t>=14.27
-    operator(t,windowed(t,1.53,2.46,15.77,16.42),windowed(t,2.21,3.03,7.06,7.81),
-      t<0 || t>=14.27,windowed(t,14.34,14.73,15.58,16.01))
+    const pose = armPose(t,interruptedAt)
+    backhoe.dig(pose)
+    // The stabilisers and front bucket stay planted. Taps give feedback
+    // through the view instead of throwing the wheels off the ground.
+    camera.zoom = 1+.023*kick
+    camera.updateProjectionMatrix()
+    backhoe.door.rotation.y = 1.99*windowed(t,1.03,2.11,15.19,16.24)
+    backhoe.headlights.visible = t<0 || t>=15.85
+    operator(t,windowed(t,1.53,2.46,14.82,15.82),windowed(t,2.21,3.03,7.06,7.81),
+      t<0 || t>=13.3,windowed(t,13.74,14.13,14.72,15.32),pose)
     repair(t)
-    dust(t,stop ? 0 : phase,x,y,tilt)
+    drip(t)
+    gravel(t,pose,interruptedAt)
   }
 }

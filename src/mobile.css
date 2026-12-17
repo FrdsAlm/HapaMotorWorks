@@ -51,7 +51,7 @@ body[data-screen]:not([data-screen="home"]) .back-home {
   font-weight: 720;
   letter-spacing: -.025em;
 }
-body[data-screen="home"] .screen-title { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+body:not([data-screen]) .screen-title, body[data-screen="home"] .screen-title { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
 
 /* Only the active panel scrolls. The header and navigation stay outside it. */
 main { min-width: 0; min-height: 0 }

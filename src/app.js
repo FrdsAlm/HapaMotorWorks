@@ -73,10 +73,11 @@ const loadScene = new IntersectionObserver(async ([entry]) => {
   if (!entry.isIntersecting) return
   loadScene.disconnect()
   try {
-    const context = canvas.getContext('webgl2', {alpha: true, antialias: false, powerPreference: 'low-power'})
+    const lowPower = navigator.hardwareConcurrency<=4 || navigator.deviceMemory<=4 || navigator.connection?.saveData
+    const context = canvas.getContext('webgl2', {alpha: true, antialias: !lowPower, powerPreference: 'low-power'})
     if (!context) return
     const { mount } = await import(canvas.dataset.module)
-    mount(canvas, context)
+    mount(canvas, context, lowPower)
   } catch (error) {
     console.warn('Using the equipment photo', error)
   }

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { pivot } from './motion.js'
 import { windowGlass } from './finishes.js'
 import { group, mesh, box, disk, rod, panel, bake, shadow, badge, ram,
   sides, yellow, gold, steel, chrome, ink, iron, rubber } from './geometry.js'
@@ -91,7 +92,7 @@ function chassis(frame) {
   for (let j=0;j<6;j++) box(frame,chrome,[-1.79+.14*j,2.08,.33],[.087,.28,.55])
   box(frame,ink,[-2.62,1.71,0],[.155,.75,1.38])
   for (let i=0;i<6;i++) box(frame,steel,[-2.702,1.51+.085*i,0],[.035,.025,1.16])
-  // The bonnet stays latched throughout the underbody repair.
+  // Fixed bonnet.
   const bonnet = group(frame,[-.69,1.986,0])
   panel(bonnet,yellow,[[-1.98,-.012],[-1.95,.188],[-1.67,.283],[-.04,.392],[0,0]],1.42,0,.023)
   box(bonnet,ink,[-.37,.46,.26],[.45,.141,.5])
@@ -177,8 +178,36 @@ function cabin(body) {
   return door
 }
 
+// The supply block is fixed beside the stabiliser, outside the swing joint.
+// Its hose union is also the pivot of the mechanic's spanner.
+export const union = [2.55,1.48,.83]
+function hydraulics(frame) {
+  const [x,y,z] = union
+  const nut = group(frame,union)
+  box(frame,yellow,[2.43,1.36,.595],[.49,.69,.22],.05)
+  box(frame,iron,[2.43,1.36,.72],[.436,.583,.071],.02)
+  for (const offset of [0,-.25]) {
+    const px = x+offset
+    line(frame,rubber,[[px,y,.774],[px,1.82,.77],[px-.045,2.009,.687],
+      [px-.184,2.087,.554],[px-.44,1.953,.45],[px-.51,1.51,.31]],.047)
+    rod(frame,chrome,[px,1.53,.775],[px,1.72,.775],.063,10)
+    rod(frame,steel,[px,1.64,.775],[px,1.68,.775],.065,10)
+    disk(frame,steel,px,y,.758,.122,.091)
+    disk(frame,offset ? chrome : 0xec7420,px,y,.799,.109,.037)
+    const fitting = offset ? group(frame,[px,y,z]) : nut
+    disk(fitting,chrome,0,0,0,.088,.085,6)
+    disk(fitting,ink,0,0,.044,.054,.016)
+    disk(fitting,steel,0,0,.056,.037,.022,6)
+    if (!offset) box(fitting,yellow,[0,.051,.056],[.021,.056,.009])
+    bake(fitting)
+    disk(frame,chrome,px,1.168,.773,.052,.057,6)
+  }
+  return nut
+}
+
 function backhoe(frame) {
-  const boom = group(frame,[2.44,1.11,0])
+  const carriage = group(frame,[pivot,0,0])
+  const boom = group(carriage,[0,1.11,0])
   const stick = group(boom,[.61,3.24,0])
   const bucket = group(stick,[1.54,-2.69,0])
   panel(boom,yellow,[[-.14,-.13],[-.19,.469],[-.457,1.064],[-.425,1.25],[.39,3.376],
@@ -190,7 +219,7 @@ function backhoe(frame) {
   }
   for (const y of [.48,.65,.82]) disk(boom,gold,.048,y,.252,.038,.034,8)
   line(stick,ink,[[.128,.299,.108],[.694,-.26,.116],[1.281,-1.83,.11],[1.436,-2.28,.123]],.024)
-  badge(boom,'JCB',.083,1.854,.251,.953,1.31)
+  badge(boom,'JCB',.134,1.915,.251,.845,1.224)
   badge(stick,'3DX',.34,-.273,.215,.668,-1.01)
   const cheek = [[-.09,.18],[-.373,.049],[-1.04,.302],[-.95,-.09],[-.771,-.347],
     [-.557,-.437],[-.231,-.393],[.115,-.063]]
@@ -198,13 +227,21 @@ function backhoe(frame) {
     panel(bucket,steel,cheek,.052,side*.427)
     panel(bucket,iron,[[-.122,.084],[-.348,-.042],[-.928,.203],[-.85,-.064],
       [-.66,-.283],[-.367,-.35],[.019,-.097]],.027,side*.469)
-    rod(stick,iron,[.24,-.071,side*.275],[1.32,-2.276,side*.275],.052)
-    rod(stick,chrome,[1.32,-2.276,side*.275],[1.551,-2.508,side*.275],.038)
+    panel(bucket,steel,[[-.4,.015],[-.39,.26],[-.285,.312],[.08,.044],[-.03,-.11]],.067,side*.202)
   }
-  panel(bucket,iron,cheek.slice(2),.812)
+  // Leave the mouth open so the load sits inside the curved bucket.
+  panel(bucket,iron,[...cheek.slice(2),[.025,-.045],[-.251,-.32],[-.54,-.356],
+    [-.718,-.28],[-.873,-.068],[-.96,.29]],.812)
+  box(bucket,steel,[-1.012,.269,0],[.103,.089,.94]).rotation.z = -.38
+  for (const z of [-.295,.295]) {
+    line(boom,rubber,[[-.175,.17,z],[-.271,.55,z],[-.456,1.124,z],
+      [-.4,1.43,z],[.396,3.397,z],[.664,3.508,z],[.786,3.259,z]],.035)
+    rod(boom,chrome,[-.36,1.539,z],[-.29,1.718,z],.047)
+  }
+  line(stick,ink,[[.118,.25,.208],[.344,.315,.265],[.533,.233,.277],[.61,-.252,.286]],.032)
   for (let i=-2;i<=2;i++) box(bucket,chrome,[-1.054,.301,.176*i],[.143,.081,.09]).rotation.z = -.38
   for (const [part,x,y,r] of [[boom,0,0,.17],[boom,-.331,1.147,.108],[boom,.61,3.24,.144],
-    [stick,.512,-.222,.087],[bucket,0,0,.103]]) {
+    [stick,.512,-.222,.087],[stick,1.25,-2.14,.082],[bucket,-.3,.22,.094],[bucket,0,0,.103]]) {
     disk(part,gold,x,y,0,r,.659)
     disk(part,steel,x,y,0,r*.64,.707)
     disk(part,chrome,x,y,0,r*.36,.744)
@@ -212,21 +249,45 @@ function backhoe(frame) {
   bake(boom)
   bake(stick)
   bake(bucket)
+  // The bucket cylinder pushes a rocker. Two fixed-length links connect
+  // its moving pin to the dipper and to the ear welded onto the bucket.
+  const rocker = group(stick,[1.25,-2.14,0])
+  const link = group(bucket,[-.3,.22,0])
+  for (const side of sides) {
+    for (const [part,length,z] of [[rocker,.47,.322],[link,.49,.251]]) {
+      const depth = side*z
+      rod(part,steel,[0,0,depth],[length,0,depth],.058)
+      disk(part,iron,length,0,depth,.082,.088)
+    }
+  }
+  disk(rocker,chrome,.47,0,0,.047,.777)
+  bake(rocker)
+  bake(link)
   const rams = [
-    ram(frame,boom,[1.969,1.147,.335],[-.331,1.147,.335],.081),
-    ram(boom,stick,[-.31,1.348,.343],[-.157,-.009,.343],.075),
-    ram(stick,bucket,[.38,-.611,-.221],[-.366,.058,-.221],.067)
+    ram(carriage,boom,[-.471,1.147,.335],[-.331,1.147,.335],.087,.71),
+    ram(boom,stick,[-.389,1.348,.15],[-.067,.235,.15],.085,1.45),
+    ram(stick,rocker,[.512,-.222,.283],[.47,0,.283],.076,1.59)
   ]
   const upper = stick.position.length(), lower = bucket.position.length()
   // Solve the dipper and boom angles from the bucket hinge, keeping the
   // bucket tilt independent so the teeth enter the gravel before it curls.
-  return (x,y,tilt) => {
-    const dx = x-boom.position.x, dy = y-boom.position.y
+  return ({x,y,tilt,swing}) => {
+    carriage.rotation.y = -swing
+    const dx = x-pivot, dy = y-boom.position.y
     const distance = Math.hypot(dx,dy), angle = Math.atan2(dy,dx)
     const offset = (a,b) => Math.acos((distance**2+a*a-b*b)/(2*a*distance))
     boom.rotation.z = angle+offset(upper,lower)-Math.atan2(3.24,.61)
     stick.rotation.z = angle-offset(lower,upper)-Math.atan2(-2.69,1.54)-boom.rotation.z
     bucket.rotation.z = tilt-stick.rotation.z-boom.rotation.z
+    // Intersect the two link circles, taking the pin on the outer side.
+    const c = Math.cos(bucket.rotation.z), s = Math.sin(bucket.rotation.z)
+    const ex = .29-.3*c-.22*s, ey = -.55-.3*s+.22*c
+    const d = Math.hypot(ex,ey)
+    const along = (.47**2-.49**2+d*d)/(2*d)
+    const height = Math.sqrt(.47**2-along*along)
+    rocker.rotation.z = Math.atan2(ey,ex)+Math.atan2(height,along)
+    link.rotation.z = Math.atan2(.47*Math.sin(rocker.rotation.z)-ey,
+      .47*Math.cos(rocker.rotation.z)-ex)-bucket.rotation.z
     for (const update of rams) update()
   }
 }
@@ -234,6 +295,7 @@ function backhoe(frame) {
 export function machine(scene) {
   const frame = group(scene)
   chassis(frame)
+  const nut = hydraulics(frame)
   const door = cabin(frame), dig = backhoe(frame)
   shadow(scene,-.43,.03,7.63,4.21)
   shadow(scene,-1.44,1.3,9.6,3.31,.48)
@@ -244,5 +306,5 @@ export function machine(scene) {
   const headlights = group(frame)
   for (const z of [-.615,.615]) box(headlights,lamp,[-.792,3.531,z],[.012,.142,.219])
   bake(frame)
-  return {frame,door,dig,headlights}
+  return {nut,door,dig,headlights}
 }

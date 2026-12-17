@@ -122,8 +122,9 @@ function hero(assets) {
       <div class="machine">
         <button type="button" class="stage">
           <canvas aria-hidden="true" data-module="./${assets['excavator.js']}"></canvas>
-          <span class="visually-hidden">A JCB stops digging. The operator calls Hapa Motor Works and a mechanic gets it running again.</span>
+          <span class="visually-hidden">A hydraulic leak stops the JCB. The operator calls Hapa Motor Works. A mechanic tightens the hose fitting and the JCB resumes digging.</span>
         </button>
+        <span class="leak-alert" aria-hidden="true">${icon('droplet')}Hydraulic leak</span>
         <div class="call-bubble" hidden>
           <span>${icon('phone-call')}Calling…</span>
           <strong>${shop.name}</strong>

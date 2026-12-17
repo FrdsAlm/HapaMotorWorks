@@ -75,8 +75,9 @@ export const assamese = {
   'Yellow JCB backhoe loader': 'হালধীয়া জেচিবি বেকহ’ লোডাৰ',
   'Tracked hydraulic excavator': 'ট্ৰেকযুক্ত হাইড্ৰলিক এক্সকেভেটৰ',
   'Heavy tipper truck': 'গধুৰ টিপাৰ ট্ৰাক',
-  'A JCB stops digging. The operator calls Hapa Motor Works and a mechanic gets it running again.':
-    'জেচিবিখন মাটি খান্দি থাকোঁতে বন্ধ হৈ পৰে। চালকে হাপা মটৰ ৱৰ্কছলৈ ফোন কৰে আৰু এজন মেকানিকে আহি জেচিবিখন আকৌ চলাই দিয়ে।',
+  'A hydraulic leak stops the JCB. The operator calls Hapa Motor Works. A mechanic tightens the hose fitting and the JCB resumes digging.':
+    'হাইড্ৰলিক তেল লিক হোৱাত জেচিবিখন বন্ধ হৈ পৰে। চালকে হাপা মটৰ ৱৰ্কছলৈ ফোন কৰে। মেকানিকে হাইড্ৰলিক পাইপৰ জোৰাটো টান কৰি দিয়াৰ পাছত জেচিবিখনে আকৌ মাটি খান্দিবলৈ আৰম্ভ কৰে।',
+  'Hydraulic leak': 'হাইড্ৰলিক তেল লিক',
   'Calling…': 'ফোন কৰি আছে…',
   'Replay': 'আকৌ চাওক',
   'Play': 'চলাওক',

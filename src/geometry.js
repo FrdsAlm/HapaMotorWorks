@@ -130,7 +130,7 @@ export function badge(parent,text,x,y,z,width,tilt=0) {
 }
 
 // Coordinates of the two anchors are in adjacent local frames.
-export function ram(parent,child,a,b,width) {
+export function ram(parent,child,a,b,width,barrel) {
   const sleeve = group(parent,a)
   const piston = group(sleeve)
   rod(sleeve,iron,[0,0,0],[0,1,0],width)
@@ -139,13 +139,11 @@ export function ram(parent,child,a,b,width) {
   bake(sleeve)
   bake(piston)
   const end = vector(b), axis = new T.Vector3(), up = new T.Vector3(0,1,0)
-  let barrel
+  sleeve.scale.y = barrel
   return () => {
     child.updateMatrix()
     axis.copy(end).applyMatrix4(child.matrix).sub(sleeve.position)
     const length = axis.length()
-    barrel ??= length*.64
-    sleeve.scale.y = Math.min(barrel,length*.93)
     sleeve.quaternion.setFromUnitVectors(up,axis.normalize())
     piston.position.y = 1
     piston.scale.y = length/sleeve.scale.y-1

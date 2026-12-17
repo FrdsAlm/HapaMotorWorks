@@ -175,6 +175,14 @@ h1 span { display: block; color: var(--accent) }
 .i-pause { fill: currentColor }
 .playback:focus-visible, .playback:has([data-action=play]:not([hidden])) { opacity: 1 }
 @media (hover:hover) { .machine:hover .playback { opacity: 1 } }
+.leak-alert {
+  position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%);
+  display: none; align-items: center; gap: .42em; pointer-events: none;
+  background: #20140bee; color: #fff; border-radius: 2em; padding: .49em .93em;
+  font-size: clamp(.78rem, 1.12vw, 1rem); font-weight: 680; white-space: nowrap;
+}
+.leak-alert .icon { color: var(--accent); fill: currentColor; width: 1.05em; height: 1.05em }
+.machine[data-stage="fault"] .leak-alert { display: flex }
 .call-bubble {
   position: absolute; pointer-events: none; top: 23%; left: 5%; display: grid; justify-items: start;
   color: var(--ink); background: #fff; padding: .8em 1.02em; border-radius: 1.05em;

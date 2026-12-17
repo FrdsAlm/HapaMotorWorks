@@ -532,6 +532,7 @@ test('three taps interrupt digging, reduced motion waits, and the call follows t
   assert.equal(await player.getAttribute('data-stage'),'dig')
   await page.locator('.stage').press('Enter')
   await page.waitForSelector('[data-stage=fault]')
+  assert.equal(await player.locator('.leak-alert').innerText(),'Hydraulic leak')
   await page.locator('.playback').press('Enter')
   assert.ok(await page.locator('[data-action=play]').isVisible())
   await page.locator('.playback').press('Enter')
@@ -542,6 +543,8 @@ test('three taps interrupt digging, reduced motion waits, and the call follows t
   assert.match(await page.locator('.call-bubble').innerText(), /হাপা মটৰ ৱৰ্কছ/)
   assert.equal(await page.locator('.call-bubble bdi').innerText(),'+91 70028 89908')
   assert.equal(await player.getAttribute('data-stage'),'call')
+  assert.ok(await player.locator('.leak-alert').isHidden())
+  assert.match(await player.locator('.leak-alert').textContent(),/হাইড্ৰলিক/)
 })
 
 test('automatic JCB story completes in under 30 seconds and can replay', {timeout:40000}, async t => {
